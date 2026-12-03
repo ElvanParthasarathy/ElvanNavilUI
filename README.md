@@ -79,6 +79,6 @@ See [`web/README.md`](web/README.md) and [`web/example.html`](web/example.html) 
 
 ## License
 
-Licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Elvan Parthasarathy.
+Licensed under the [Apache License 2.0](LICENSE) — Copyright (c) 2026 Elvan Parthasarathy. See [`NOTICE`](NOTICE) for required attribution.
 
 Web icon SVGs in `web/icons.js` are derived from Google Material Symbols Rounded under the [Apache License 2.0](web/material-symbols-license.txt).

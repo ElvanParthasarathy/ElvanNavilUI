@@ -18,10 +18,11 @@
     "astro/*",
     "README.md",
     "example.html",
-    "material-symbols-license.txt"
+    "material-symbols-license.txt",
+    "../NOTICE"
   ],
   "description": "Browser-native frosted-glass shell, sliding pill navigation, cards, and layout primitives for Elvan web apps (HTML, React, and Astro).",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": {
     "name": "Elvan Parthasarathy",
     "email": "elvanpartha@gmail.com",

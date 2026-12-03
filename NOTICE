@@ -1,0 +1,11 @@
+Elvan Navil UI
+Copyright 2026 Elvan Parthasarathy (Elvan Navil)
+https://elvannavil.vercel.app | https://github.com/ElvanParthasarathy/ElvanNavilUI
+
+This software is developed by Elvan Parthasarathy as part of the Elvan Navil design system.
+Under Section 4(d) of the Apache License, Version 2.0, any redistribution or Derivative Work
+must retain this attribution notice in source code, documentation, or an interactive About/Credits display.
+
+Third-Party Notices:
+- Material Symbols Rounded icons (`web/icons.js`, Google LLC): Apache License 2.0 (see `web/material-symbols-license.txt`).
+- Bundled Elvan Sans font weights: SIL Open Font License 1.1 (`https://github.com/ElvanParthasarathy/ElvanSans`).
