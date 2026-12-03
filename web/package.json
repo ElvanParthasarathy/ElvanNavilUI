@@ -1,0 +1,48 @@
+{
+  "name": "@elvan/navil-ui-web",
+  "version": "0.1.0",
+  "type": "module",
+  "types": "./navil-ui.d.ts",
+  "exports": {
+    ".": {
+      "types": "./navil-ui.d.ts",
+      "default": "./navil-ui.js"
+    },
+    "./styles.css": "./navil-ui.css",
+    "./astro": "./astro/index.ts"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "*.css",
+    "astro/*",
+    "README.md",
+    "example.html",
+    "material-symbols-license.txt"
+  ],
+  "description": "Browser-native frosted-glass shell, sliding pill navigation, cards, and layout primitives for Elvan web apps (HTML, React, and Astro).",
+  "license": "MIT",
+  "author": {
+    "name": "Elvan Parthasarathy",
+    "email": "elvanpartha@gmail.com",
+    "url": "https://elvannavil.vercel.app"
+  },
+  "homepage": "https://github.com/ElvanParthasarathy/ElvanNavilUI#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ElvanParthasarathy/ElvanNavilUI.git",
+    "directory": "web"
+  },
+  "bugs": {
+    "url": "https://github.com/ElvanParthasarathy/ElvanNavilUI/issues"
+  },
+  "keywords": [
+    "elvan-navil",
+    "design-system",
+    "ui",
+    "web",
+    "astro",
+    "react",
+    "frosted-glass"
+  ]
+}

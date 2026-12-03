@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  pathname: string;
+  title: string;
+  subtitle?: string;
+  titleKey?: string;
+  badge?: string;
+  backHref?: string;
+  backLabel: string;
+  backTitle?: string;
+}
+const { pathname, title, subtitle, titleKey, badge, backHref, backLabel, backTitle } = Astro.props;
+---
+
+<header class="desktop-topbar" aria-label="Desktop Top Bar">
+  <div class="desktop-topbar-content-zone" transition:animate="none">
+    <div class="desktop-topbar-left">
+      {backHref && (
+        <a
+          href={backHref}
+          class="desktop-topbar-circle-back-btn"
+          data-page-back
+          data-ui-label="nav.backAria" aria-label={backLabel}
+          data-ui-title="nav.backTitle" title={backTitle}
+        >
+          <Icon name="CaretLeft" weight="bold" size={20} />
+        </a>
+      )}
+      <a href={pathname} class="desktop-topbar-brand">
+        <div class="desktop-topbar-title-row">
+          <div class="desktop-topbar-titles">
+            <span class="desktop-topbar-title" lang="ta" data-ui-ta={titleKey}>{title}</span>
+            {subtitle && <span class="desktop-topbar-subtitle" data-ui-en={titleKey}>{subtitle}</span>}
+          </div>
+          {badge && <span class="desktop-topbar-badge">{badge}</span>}
+        </div>
+      </a>
+    </div>
+    <div class="desktop-topbar-right" id="desktop-topbar-actions"><slot /></div>
+  </div>
+</header>

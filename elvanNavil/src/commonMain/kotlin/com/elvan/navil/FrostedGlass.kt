@@ -31,9 +31,15 @@ fun Modifier.landscapePillSurface(shape: Shape, colors: ShellColors): Modifier =
  * Where there is nothing to blur (no shell around, or Android below 12) the plain translucent colour is used.
  */
 @Composable
-fun Modifier.frostedGlass(shape: Shape, colors: ShellColors, fallbackAlpha: Float = 0.92f): Modifier {
-    val haze = LocalHazeState.current ?: return this.background(colors.floatingBg.copy(alpha = fallbackAlpha), shape)
-    val tint = colors.floatingBg.copy(alpha = if (colors.isDark) 0.62f else 0.68f)
+fun Modifier.frostedGlass(
+    shape: Shape,
+    colors: ShellColors,
+    fallbackAlpha: Float = 0.92f,
+    tintColor: Color? = null
+): Modifier {
+    val effectiveFallback = (tintColor ?: colors.floatingBg).copy(alpha = fallbackAlpha)
+    val haze = LocalHazeState.current ?: return this.background(effectiveFallback, shape)
+    val tint = tintColor ?: colors.floatingBg.copy(alpha = if (colors.isDark) 0.62f else 0.68f)
     return this.clip(shape).hazeEffect(
         state = haze,
         style = HazeStyle(
@@ -41,7 +47,7 @@ fun Modifier.frostedGlass(shape: Shape, colors: ShellColors, fallbackAlpha: Floa
             tint = HazeTint(tint),
             blurRadius = 24.dp,
             noiseFactor = 0f,
-            fallbackTint = HazeTint(colors.floatingBg.copy(alpha = fallbackAlpha))
+            fallbackTint = HazeTint(effectiveFallback)
         )
     )
 }

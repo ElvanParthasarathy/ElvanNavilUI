@@ -1,0 +1,16 @@
+---
+import PillIndicator from './PillIndicator.astro';
+interface Props { mobileVisible?: boolean; label?: string }
+const { mobileVisible = true, label = 'Main navigation' } = Astro.props;
+---
+
+<nav id="app-sidebar" class:list={['sidebar', { 'mobile-hidden-nav': !mobileVisible }]} aria-label={label} transition:persist="app-sidebar">
+  <div class="sidebar-backdrop"></div>
+  <div class="sidebar-top">
+    <div class="sidebar-nav">
+      <PillIndicator />
+      <slot />
+    </div>
+  </div>
+  <slot name="preferences" />
+</nav>

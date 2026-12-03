@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  labels: { titleTa: string; titleEn: string; titleKey?: string };
+  backHref?: string;
+  backLabel: string;
+}
+const { labels: { titleTa, titleEn, titleKey }, backHref, backLabel } = Astro.props;
+const customPair = !titleKey;
+---
+
+{backHref && <div class="mobile-back-glass" aria-hidden="true"></div>}
+<header class:list={['mobile-topbar', { 'has-back': backHref }]} transition:animate="none">
+  <div class="mobile-topbar-left">
+    {backHref && (
+      <a href={backHref} class="mobile-back-btn" data-page-back data-ui-label="nav.backAria" aria-label={backLabel}>
+        <Icon name="CaretLeft" weight="bold" size={20} />
+      </a>
+    )}
+  </div>
+
+  <div class="brand">
+    <div class="mobile-brand-labels" data-about-copy-pair={customPair ? '' : undefined}>
+      <span lang="en" data-ui-ta={titleKey}>{titleEn}</span>
+      <span lang="ta" data-ui-en={titleKey} data-about-tamil={customPair ? '' : undefined}>{titleTa}</span>
+    </div>
+  </div>
+
+</header>

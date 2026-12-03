@@ -9,6 +9,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -18,14 +24,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
 import com.elvan.navil.navigationBarsPaddingIfMobile
 import com.elvan.navil.cssShadow
 import com.elvan.navil.Dimens
@@ -96,6 +107,7 @@ fun PillTab(
     idleColor: Color,
     activeColor: Color,
     iconSize: androidx.compose.ui.unit.Dp = 22.dp,
+    labelSize: TextUnit = 9.5.sp,
     modifier: Modifier = Modifier
 ) {
     // The idle layer fades a little later than the active one comes in, so the tab never dims halfway
@@ -113,8 +125,8 @@ fun PillTab(
         Spacer(modifier = Modifier.height(1.5.dp))
         Box(contentAlignment = Alignment.Center) {
             val ff = LocalAppFontFamily.current
-            Text(label, color = idleColor, fontSize = 9.5.sp, fontWeight = FontWeight.Normal, fontFamily = ff, maxLines = 1, lineHeight = 11.sp, modifier = idle)
-            Text(label, color = activeColor, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold, fontFamily = ff, maxLines = 1, lineHeight = 11.sp, modifier = active.clearAndSetSemantics { })
+            Text(label, color = idleColor, fontSize = labelSize, fontWeight = FontWeight.Normal, fontFamily = ff, maxLines = 1, lineHeight = labelSize * 1.15f, modifier = idle)
+            Text(label, color = activeColor, fontSize = labelSize, fontWeight = FontWeight.SemiBold, fontFamily = ff, maxLines = 1, lineHeight = labelSize * 1.15f, modifier = active.clearAndSetSemantics { })
         }
     }
 }
@@ -133,7 +145,16 @@ fun ElvanNavBar(
     hideContent: Boolean = false,
     onAddClick: (() -> Unit)? = null,
     addIsSearch: Boolean = false,
-    modifier: Modifier = Modifier
+    addIcon: ImageVector? = null,
+    addContentDescription: String? = null,
+    barHeight: Dp = 56.dp,
+    itemWidth: Dp? = null,
+    pillWidth: Dp? = null,
+    labelSize: TextUnit = 9.5.sp,
+    containerColor: Color? = null,
+    modifier: Modifier = Modifier,
+    showTabRipple: Boolean = false,
+    singleSelectedTab: Boolean = false
 ) {
     val tabs = items
     val coroutineScope = rememberCoroutineScope()
@@ -141,10 +162,16 @@ fun ElvanNavBar(
     DisposableEffect(pageDispatch) { onDispose { pageDispatch.cancel() } }
     val colors = rememberShellColors()
     val isDark = colors.isDark
+    val backdropLuminance = LocalBackdropLuminance.current
+    val reportSampleTarget = LocalBackdropSampleTarget.current
+    val adaptive = rememberAdaptiveGlassPalette(colors, if (containerColor == null) backdropLuminance else null)
+    DisposableEffect(reportSampleTarget) {
+        onDispose { reportSampleTarget?.invoke(Rect.Zero) }
+    }
 
     val itemCount = tabs.size
-    val layoutWidth = if (onAddClick != null) 58.dp else (if (itemCount <= 4) 65.dp else 59.dp)
-    val bgWidth = if (onAddClick != null) 66.dp else (if (itemCount <= 4) 73.dp else 67.dp)
+    val layoutWidth = itemWidth ?: if (onAddClick != null) 58.dp else (if (itemCount <= 4) 65.dp else 59.dp)
+    val bgWidth = pillWidth ?: if (onAddClick != null) 66.dp else (if (itemCount <= 4) 73.dp else 67.dp)
     val verticalPadding = 4.dp
     val overlap = (bgWidth - layoutWidth) / 2
     val horizontalPadding = verticalPadding + overlap
@@ -239,12 +266,15 @@ fun ElvanNavBar(
         ) {
             Box(
                 modifier = Modifier
+                    .onGloballyPositioned { coords ->
+                        if (coords.isAttached) reportSampleTarget?.invoke(coords.boundsInRoot())
+                    }
                     .graphicsLayer {
                         scaleX = containerScale
                         scaleY = containerScale
                         clip = false
                     }
-                    .height(56.dp)
+                    .height(barHeight)
                     .width(totalWidth),
                 contentAlignment = Alignment.Center
             ) {
@@ -252,11 +282,12 @@ fun ElvanNavBar(
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .cssShadow(color = Color.Black, alpha = 0.05f, blurRadius = 16.dp, offsetY = 4.dp)
-                .frostedGlass(CircleShape, colors, fallbackAlpha = 0.88f)
+                .cssShadow(color = Color.Black, alpha = adaptive.shadowAlpha, blurRadius = 16.dp, offsetY = 4.dp)
+                .frostedGlass(CircleShape, colors, fallbackAlpha = adaptive.fallbackAlpha, tintColor = adaptive.glassTint)
+                .then(if (containerColor != null) Modifier.background(containerColor, CircleShape) else Modifier)
                 .border(
                     width = 0.5.dp,
-                    color = colors.floatingBorder.copy(alpha = if (isDark) 0.15f else 0.6f),
+                    color = adaptive.borderColor,
                     shape = CircleShape
                 )
         )
@@ -333,10 +364,10 @@ fun ElvanNavBar(
                             clip = false
                         }
                         .then(
-                            if (!isDark) Modifier.cssShadow(color = Color.Black, alpha = 0.04f, blurRadius = 4.dp, offsetY = 1.dp) else Modifier
+                            if (!isDark && adaptive.glassTint == null) Modifier.cssShadow(color = Color.Black, alpha = 0.04f, blurRadius = 4.dp, offsetY = 1.dp) else Modifier
                         )
                         .background(
-                            color = if (isDark) Color(0xFF333333) else Color(0xFFE5E5E5),
+                            color = adaptive.pillFill,
                             shape = CircleShape
                         )
                 )
@@ -347,15 +378,39 @@ fun ElvanNavBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     tabs.forEachIndexed { index, tab ->
+                        val feedback = if (showTabRipple && !hideContent) {
+                            val source = remember { MutableInteractionSource() }
+                            Modifier.clip(CircleShape).hoverable(source)
+                                .indication(source, ripple(radius = 19.dp, color = colors.textPrimary))
+                                .pointerInput(source) {
+                                    awaitEachGesture {
+                                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                        val press = PressInteraction.Press(down.position)
+                                        source.tryEmit(press)
+                                        var released = false
+                                        try {
+                                            do {
+                                                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                                                if (change.position.x !in 0f..size.width.toFloat() || change.position.y !in 0f..size.height.toFloat()) break
+                                                released = !change.pressed
+                                            } while (!released)
+                                        } finally {
+                                            source.tryEmit(if (released) PressInteraction.Release(press) else PressInteraction.Cancel(press))
+                                        }
+                                    }
+                                }
+                        } else Modifier
                         PillTab(
                             icon = tab.icon,
                             activeIcon = tab.activeIcon,
                             label = tab.label,
-                            near = { pillNearness(animatedLeft.value, bgWidthPx, layoutWidthPx, index) },
-                            idleColor = colors.textSecondary,
-                            activeColor = colors.textPrimary,
+                            near = { if (singleSelectedTab || showTabRipple) { if (index == activeVisualIndex) 1f else 0f }
+                                else pillNearness(animatedLeft.value, bgWidthPx, layoutWidthPx, index) },
+                            idleColor = adaptive.textSecondary,
+                            activeColor = adaptive.textPrimary,
                             iconSize = tab.iconSize,
-                            modifier = Modifier.fillMaxHeight().width(layoutWidth)
+                            labelSize = labelSize,
+                            modifier = Modifier.fillMaxHeight().width(layoutWidth).then(feedback)
                         )
                     }
                 }
@@ -366,45 +421,76 @@ fun ElvanNavBar(
         if (onAddClick != null) {
             Spacer(modifier = Modifier.width(10.dp))
 
-            val addInteractionSource = remember { MutableInteractionSource() }
-            val isAddPressed by addInteractionSource.collectIsPressedAsState()
-            val addScale by animateFloatAsState(
-                targetValue = if (isAddPressed) 0.92f else 1.0f,
-                animationSpec = tween(120, easing = CubicBezierEasing(0.0f, 0.0f, 0.2f, 1.0f)),
-                label = "addScale"
-            )
-
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .graphicsLayer {
-                        scaleX = addScale
-                        scaleY = addScale
-                        clip = false
-                    }
-                    .cssShadow(color = Color.Black, alpha = 0.05f, blurRadius = 16.dp, offsetY = 4.dp)
-                    .frostedGlass(CircleShape, colors, fallbackAlpha = 0.88f)
-                    .border(
-                        width = 0.5.dp,
-                        color = colors.floatingBorder.copy(alpha = if (isDark) 0.15f else 0.6f),
-                        shape = CircleShape
-                    )
-                    .clip(CircleShape)
-                    .clickable(
-                        interactionSource = addInteractionSource,
-                        indication = ripple(bounded = true, radius = 28.dp),
-                        onClick = onAddClick
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
+            ElvanGlassCircleButton(
+                onClick = onAddClick,
+                containerColor = containerColor
+            ) { tint ->
                 Icon(
-                    imageVector = if (addIsSearch) MaterialSymbols.Rounded.Search else MaterialSymbols.Rounded.Add,
-                    contentDescription = if (addIsSearch) NavilText.Search.text() else NavilText.Add.text(),
-                    tint = colors.textPrimary,
+                    imageVector = addIcon ?: if (addIsSearch) MaterialSymbols.Rounded.Search else MaterialSymbols.Rounded.Add,
+                    contentDescription = addContentDescription ?: if (addIsSearch) NavilText.Search.text() else NavilText.Add.text(),
+                    tint = tint,
                     modifier = Modifier.size(24.dp)
                 )
             }
         }
     }
 }
+}
+
+/**
+ * Circular frosted-glass action button matching [ElvanNavBar]'s side button: adaptive frosted blur, drop shadow,
+ * hairline border, press-scale spring, and bounded ripple layered above the glass background.
+ */
+@Composable
+fun ElvanGlassCircleButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 56.dp,
+    enabled: Boolean = true,
+    containerColor: Color? = null,
+    content: @Composable BoxScope.(iconTint: Color) -> Unit
+) {
+    val colors = rememberShellColors()
+    val adaptive = rememberAdaptiveGlassPalette(colors, if (containerColor == null) LocalBackdropLuminance.current else null)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val buttonScale by animateFloatAsState(
+        targetValue = if (pressed) 0.92f else 1.0f,
+        animationSpec = tween(120, easing = CubicBezierEasing(0.0f, 0.0f, 0.2f, 1.0f)),
+        label = "glassCircleScale"
+    )
+
+    Box(
+        modifier = modifier
+            .size(size)
+            .graphicsLayer {
+                scaleX = buttonScale
+                scaleY = buttonScale
+                clip = false
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .cssShadow(color = Color.Black, alpha = adaptive.shadowAlpha, blurRadius = 16.dp, offsetY = 4.dp)
+                .frostedGlass(CircleShape, colors, fallbackAlpha = adaptive.fallbackAlpha, tintColor = adaptive.glassTint)
+                .then(if (containerColor != null) Modifier.background(containerColor, CircleShape) else Modifier)
+                .border(width = 0.5.dp, color = adaptive.borderColor, shape = CircleShape)
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(bounded = true, radius = size / 2f, color = adaptive.textPrimary),
+                    enabled = enabled,
+                    onClick = onClick
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            content(adaptive.textPrimary)
+        }
+    }
 }

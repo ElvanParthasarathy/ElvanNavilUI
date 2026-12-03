@@ -24,8 +24,11 @@ import com.elvan.navil.MaterialSymbols
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,8 +89,20 @@ val LocalElvanSideBarLabels = androidx.compose.runtime.compositionLocalOf { fals
 fun ElvanFloatingActionBar(
     actions: List<ElvanFloatingAction>,
     modifier: Modifier = Modifier,
-    colors: ShellColors = rememberShellColors()
+    colors: ShellColors = rememberShellColors(),
+    showLabels: Boolean = true,
+    barHeight: Dp = 56.dp,
+    containerColor: Color? = null
 ) {
+    val isDark = colors.isDark
+    val backdropLuminance = LocalBackdropLuminance.current
+    val reportSampleTarget = LocalBackdropSampleTarget.current
+    val adaptive = rememberAdaptiveGlassPalette(colors, if (containerColor == null) backdropLuminance else null)
+    DisposableEffect(reportSampleTarget) {
+        onDispose { reportSampleTarget?.invoke(Rect.Zero) }
+    }
+    val barShadowAlpha = if (adaptive.glassTint != null) adaptive.shadowAlpha else if (isDark) 0.25f else 0.06f
+
     // Desktop page inside the frame: the buttons go to the top bar
     LocalDesktopTopBarActions.current?.let { topBar ->
         val token = remember { Any() }
@@ -98,7 +113,6 @@ fun ElvanFloatingActionBar(
     }
     if (actions.isEmpty()) return
 
-    val isDark = colors.isDark
     // Action controls stay out of the keyboard viewport instead of riding its resize animation.
     if (com.elvan.navil.getImeBottomPadding() > 0.dp) return
     val ff = LocalAppFontFamily.current
@@ -132,19 +146,22 @@ fun ElvanFloatingActionBar(
           androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides if (desktop) androidx.compose.ui.unit.Density(d.density * 0.8f, d.fontScale) else d) {
             Column(
                 modifier = Modifier
+                    .onGloballyPositioned { coords ->
+                        if (coords.isAttached) reportSampleTarget?.invoke(coords.boundsInRoot())
+                    }
                     // One width with or without labels: the same 60dp as the round back button above it
                     .width(60.dp)
-                    .cssShadow(color = Color.Black, alpha = if (isDark) 0.25f else 0.06f, blurRadius = 16.dp, offsetY = 4.dp)
-                    .frostedGlass(CircleShape, colors)
-                    .border(0.5.dp, colors.floatingBorder.copy(alpha = if (isDark) 0.15f else 0.6f), CircleShape)
+                    .cssShadow(color = Color.Black, alpha = barShadowAlpha, blurRadius = 16.dp, offsetY = 4.dp)
+                    .frostedGlass(CircleShape, colors, fallbackAlpha = adaptive.fallbackAlpha, tintColor = adaptive.glassTint)
+                    .border(0.5.dp, adaptive.borderColor, CircleShape)
                     .padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 shown.forEachIndexed { index, action ->
                     val itemColor = action.customColor
                         ?: if (action.isDestructive) colors.danger
-                        else if (action.enabled) colors.textPrimary
-                        else colors.textSecondary.copy(alpha = 0.35f)
+                        else if (action.enabled) adaptive.textPrimary
+                        else adaptive.textSecondary.copy(alpha = 0.35f)
                     Box(
                         modifier = Modifier
                             // Every cell the same round size, labelled or not: the press ripple is a circle
@@ -198,19 +215,23 @@ fun ElvanFloatingActionBar(
     ) {
         Row(
             modifier = Modifier
-                .height(56.dp)
+                .onGloballyPositioned { coords ->
+                    if (coords.isAttached) reportSampleTarget?.invoke(coords.boundsInRoot())
+                }
+                .height(barHeight)
                 // With every button weighted alike, the row takes the widest button's width for each of them
                 .width(IntrinsicSize.Max)
                 .cssShadow(
                     color = Color.Black,
-                    alpha = if (isDark) 0.25f else 0.06f,
+                    alpha = barShadowAlpha,
                     blurRadius = 16.dp,
                     offsetY = 4.dp
                 )
-                .frostedGlass(CircleShape, colors)
+                .frostedGlass(CircleShape, colors, fallbackAlpha = adaptive.fallbackAlpha, tintColor = adaptive.glassTint)
+                .then(if (containerColor != null) Modifier.background(containerColor, CircleShape) else Modifier)
                 .border(
                     width = 0.5.dp,
-                    color = colors.floatingBorder.copy(alpha = if (isDark) 0.15f else 0.6f),
+                    color = adaptive.borderColor,
                     shape = CircleShape
                 )
                 .padding(4.dp),
@@ -219,15 +240,15 @@ fun ElvanFloatingActionBar(
             shown.forEachIndexed { index, action ->
                 val itemColor = action.customColor
                     ?: if (action.isDestructive) colors.danger
-                    else if (action.enabled) colors.textPrimary
-                    else colors.textSecondary.copy(alpha = 0.35f)
+                    else if (action.enabled) adaptive.textPrimary
+                    else adaptive.textSecondary.copy(alpha = 0.35f)
 
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         // All buttons the same width, never narrower than a nav-bar tab
-                        .widthIn(min = 62.dp)
+                        .widthIn(min = if (showLabels) 62.dp else 58.dp)
                         .clip(CircleShape)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
@@ -235,7 +256,7 @@ fun ElvanFloatingActionBar(
                             enabled = action.enabled && !action.isLoading,
                             onClick = action.onClick
                         )
-                        .padding(horizontal = 13.dp),
+                        .padding(horizontal = if (showLabels) 13.dp else 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -252,20 +273,22 @@ fun ElvanFloatingActionBar(
                                 modifier = Modifier.size(22.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.height(1.5.dp))
-                        Text(
-                            text = action.label.preventBrokenLigatures(),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = TextStyle(
-                                fontFamily = ff,
-                                fontSize = 10.sp,
-                                lineHeight = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = itemColor,
-                                textAlign = TextAlign.Center
+                        if (showLabels) {
+                            Spacer(modifier = Modifier.height(1.5.dp))
+                            Text(
+                                text = action.label.preventBrokenLigatures(),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(
+                                    fontFamily = ff,
+                                    fontSize = 10.sp,
+                                    lineHeight = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = itemColor,
+                                    textAlign = TextAlign.Center
+                                )
                             )
-                        )
+                        }
                     }
                     action.menu?.invoke()
                     if (overflow.isNotEmpty() && index == shown.lastIndex) {

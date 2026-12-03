@@ -1,0 +1,471 @@
+.writing-sheet-trigger,
+.writing-search-dock {
+  display: none;
+}
+
+[data-writing-sheet-enabled] .filter-icon-wrapper > select {
+  display: none !important;
+}
+
+[data-writing-sheet-enabled] .pagination-toggle-btn[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .desktop-filter-trigger,
+  .desktop-filter-menu {
+    display: none !important;
+  }
+
+  [data-writing-sheet-enabled] .minimal-search > input,
+  [data-writing-sheet-enabled] .filter-icon-wrapper > select {
+    display: none;
+  }
+
+  [data-writing-sheet-enabled] .writing-sheet-trigger {
+    display: block;
+    min-height: 48px;
+    min-width: 0;
+    flex: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-main);
+    font: inherit;
+    text-align: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-writing-sheet-enabled] .filter-icon-wrapper .writing-sheet-trigger {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    border-radius: inherit;
+  }
+
+  html:has(.writing-controls-sheet[open]),
+  html:has(.writing-controls-sheet[open]) body {
+    overflow: hidden !important;
+  }
+
+  .writing-controls-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    max-height: min(58dvh, 420px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 28px 28px 0 0;
+    background: var(--bg-panel, var(--bg-app));
+    color: var(--text-main);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    overflow-x: hidden;
+    transform: translateY(var(--writing-sheet-drag, 0px));
+    transition: transform 170ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .writing-controls-sheet {
+      background: var(--floating-popup-fill, var(--bg-panel));
+      backdrop-filter: var(--floating-popup-filter);
+      -webkit-backdrop-filter: var(--floating-popup-filter);
+      box-shadow: var(--mobile-glass-shadow);
+    }
+  }
+
+  .writing-controls-sheet[open] {
+    animation: writing-sheet-enter 300ms cubic-bezier(0.05, 0.7, 0.1, 1);
+  }
+
+  .writing-controls-sheet[data-dragging] {
+    animation: none;
+    transition: none;
+  }
+
+  .writing-controls-sheet::backdrop {
+    background: rgba(0, 0, 0, 0.34);
+    transition: background-color 220ms ease-out;
+  }
+
+  .writing-controls-sheet[data-closing]::backdrop {
+    background-color: transparent;
+  }
+
+  .writing-sheet-surface {
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  .writing-sheet-handle {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .writing-sheet-handle::before {
+    content: '';
+    width: 34px;
+    height: 4px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--text-main) 24%, transparent);
+  }
+
+  .writing-sheet-heading {
+    padding: 3px 0 8px;
+  }
+
+  .writing-sheet-heading h2 {
+    margin: 0;
+    font-size: 1.04rem;
+    font-weight: 650;
+  }
+
+  .writing-controls-sheet :is(button, a),
+  #app-shell > .writing-list-dock :is(button, a) {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  .writing-sheet-topics:not([hidden]) {
+    display: grid;
+    gap: 4px;
+  }
+
+  .writing-sheet-topics button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: scale 140ms ease-out, background-color 140ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .writing-sheet-topics button:hover {
+      background: color-mix(in srgb, var(--text-main) 6%, transparent);
+    }
+  }
+
+  .writing-sheet-topics button:active {
+    scale: 0.988;
+    background: color-mix(in srgb, var(--text-main) 8%, transparent);
+  }
+
+  .writing-sheet-topics button[aria-pressed='true'] {
+    font-weight: 650;
+    background: transparent;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .writing-sheet-topics button[aria-pressed='true']:hover {
+      background: color-mix(in srgb, var(--text-main) 6%, transparent);
+    }
+  }
+
+  .writing-sheet-topics button[aria-pressed='true']:active {
+    background: color-mix(in srgb, var(--text-main) 8%, transparent);
+  }
+
+  .writing-sheet-topics button[aria-pressed='true']::after {
+    content: '';
+    width: 1.2em;
+    height: 1.2em;
+    background: currentColor;
+    mask: var(--material-check-mask) center / contain no-repeat;
+    flex: none;
+  }
+
+  #app-shell > .writing-list-dock,
+  #app-shell > .writing-search-dock:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    z-index: 1102;
+    pointer-events: none;
+    inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+    inset-block-end: calc(max(10px, env(safe-area-inset-bottom, 0px)) + var(--writing-keyboard-offset, 0px));
+    width: auto;
+    max-width: 338px;
+    margin-inline: auto;
+  }
+
+  #app-shell > :is(.writing-list-dock, .writing-search-dock) > * {
+    pointer-events: auto;
+  }
+
+  #app-shell > .writing-list-dock {
+    justify-content: center;
+    gap: 0;
+    width: max-content;
+    padding: 4px;
+    transition:
+      opacity 280ms cubic-bezier(0, 0, 0.2, 1),
+      translate 280ms cubic-bezier(0, 0, 0.2, 1),
+      scale 280ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  #app-shell > .writing-search-dock:not([hidden]) {
+    justify-content: center;
+  }
+
+  #app-shell:has(> .writing-search-dock:not([hidden])) > .writing-list-dock,
+  #app-shell[data-scroll-chrome-hidden] > .writing-list-dock {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.95;
+    pointer-events: none;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  #app-shell:has(> .writing-search-dock:not([hidden])) > .writing-list-dock > *,
+  #app-shell[data-scroll-chrome-hidden] > .writing-list-dock > * {
+    pointer-events: none;
+  }
+
+  #app-shell:has(> .writing-list-dock) > #app-main-content {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  #app-shell:has(> .writing-list-dock) > .mobile-edge-fade--bottom {
+    height: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .writings-page:has(.writing-controls-sheet[data-bound]) > .pagination-collapsible:not([data-in-writing-sheet]) {
+    display: none !important;
+  }
+
+  #app-shell > .writing-list-dock .minimal-search {
+    position: relative;
+  }
+
+  .writing-actions-pill {
+    display: contents;
+  }
+
+  #app-shell > .writing-list-dock .pagination-toggle-btn:disabled {
+    display: none;
+  }
+
+  #app-shell > .writing-list-dock .minimal-search > .writing-sheet-trigger {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+
+  #app-shell > .writing-list-dock .minimal-search:has(.has-query) .search-icon {
+    color: var(--text-main);
+    opacity: 1;
+  }
+
+  #app-shell > .writing-list-dock :is(.minimal-search, .filter-icon-wrapper, .pagination-toggle-btn) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-main);
+  }
+
+  #app-shell > .writing-list-dock :is(.minimal-search, .filter-icon-wrapper, .pagination-toggle-btn):active {
+    background: color-mix(in srgb, var(--text-main) 13%, transparent);
+    scale: 0.96;
+  }
+
+  #app-shell > .writing-list-dock .search-icon {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+  }
+
+  #app-shell > .writing-list-dock :is(.search-icon, .filter-icon, .pagination-toggle-btn > svg) {
+    opacity: 0.85;
+  }
+
+  #app-shell > .writing-list-dock :is(.minimal-search, .filter-icon-wrapper, .pagination-toggle-btn) {
+    transition: scale 150ms ease-out;
+  }
+
+  #app-shell > .writing-list-dock,
+  .writing-search-pill,
+  .writing-search-dock > button {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-panel);
+    color: var(--text-main);
+    box-shadow: var(--mobile-glass-shadow);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #app-shell > .writing-list-dock,
+    .writing-search-pill,
+    .writing-search-dock > button {
+      background: var(--mobile-glass-fill);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+    }
+  }
+
+  #app-shell > .writing-list-dock:has(> .writing-actions-pill > .filter-icon-wrapper ~ .pagination-toggle-btn:not(:disabled):not([hidden])) {
+    gap: 8px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    & > :is(.writing-actions-pill, .minimal-search) {
+      display: flex;
+      align-items: center;
+      min-height: 52px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      box-shadow: var(--mobile-glass-shadow);
+
+      @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background: var(--mobile-glass-fill);
+        backdrop-filter: blur(26px) saturate(190%);
+        -webkit-backdrop-filter: blur(26px) saturate(190%);
+      }
+    }
+
+    & > .writing-actions-pill { padding: 4px; }
+    & > .minimal-search { flex: 0 0 52px; width: 52px; }
+  }
+
+  .writing-search-pill {
+    box-sizing: border-box;
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: calc(100% - 60px);
+    gap: 10px;
+    padding-inline: 16px;
+  }
+
+  .writing-search-pill > svg {
+    flex: none;
+    color: var(--text-muted);
+  }
+
+  .writing-search-pill input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+  }
+
+  .writing-search-dock > button {
+    justify-content: center;
+    flex: 0 0 52px;
+    padding: 0;
+    transition: scale 150ms ease-out;
+  }
+
+  .writing-search-dock:not([hidden]) .writing-search-pill {
+    animation: writing-search-expand 330ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .writing-search-dock > button:active {
+    scale: 0.96;
+  }
+
+  @keyframes writing-search-expand {
+    from { max-width: min(68%, 180px); }
+    to { max-width: calc(100% - 60px); }
+  }
+
+  .writing-controls-sheet .pagination-collapsible[data-in-writing-sheet] {
+    grid-template-rows: 1fr;
+    margin: 0;
+    padding: 0;
+  }
+
+  .writing-controls-sheet .pagination-collapsible-inner {
+    opacity: 1;
+    transform: none;
+  }
+
+  .writing-controls-sheet .pagination-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .writing-controls-sheet :is(.page-number-btn:not(.active), .page-btn) {
+    background: transparent;
+  }
+
+  .writing-controls-sheet .pagination-nav-pill > button,
+  .writing-controls-sheet .page-number-btn {
+    font-weight: 550;
+  }
+
+  @keyframes writing-sheet-enter {
+    from { transform: translateY(100%); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writing-controls-sheet[open],
+  #app-shell > .writing-search-dock:not([hidden]),
+  .writing-search-dock:not([hidden]) .writing-search-pill {
+    animation: none !important;
+  }
+
+  .writing-search-dock > button,
+  #app-shell > .writing-list-dock,
+  #app-shell > .writing-list-dock :is(.minimal-search, .filter-icon-wrapper, .pagination-toggle-btn) {
+    scale: none;
+    transition: none !important;
+  }
+}

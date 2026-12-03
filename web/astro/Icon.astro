@@ -1,0 +1,42 @@
+---
+import icons from '../icons.js';
+
+export type NavilWebIconName =
+  | keyof typeof icons
+  | 'House'
+  | 'BookOpen'
+  | 'PencilSimple'
+  | 'Wrench'
+  | 'SquaresFour'
+  | 'User'
+  | 'MagnifyingGlass'
+  | 'X'
+  | 'CaretLeft';
+
+const ALIASES: Record<string, keyof typeof icons> = {
+  House: 'home',
+  BookOpen: 'menu_book',
+  PencilSimple: 'menu_book',
+  Wrench: 'build',
+  SquaresFour: 'grid_view',
+  User: 'person',
+  MagnifyingGlass: 'search',
+  X: 'close',
+  CaretLeft: 'chevron_left',
+};
+
+interface Props {
+  name: NavilWebIconName | string;
+  weight?: 'light' | 'regular' | 'fill';
+  size?: number | string;
+  class?: string;
+}
+
+const { name, weight = 'regular', size = '1em', class: className = '' } = Astro.props;
+const key = (ALIASES[name] ?? name) as keyof typeof icons;
+const entry = icons[key] ?? icons.person;
+const pathD = weight === 'fill' ? entry.fill : weight === 'light' ? (entry.light ?? entry.regular) : entry.regular;
+---
+<svg width={size} height={size} viewBox="0 0 960 960" fill="currentColor" aria-hidden="true" focusable="false" class={className}>
+  <path d={pathD} />
+</svg>

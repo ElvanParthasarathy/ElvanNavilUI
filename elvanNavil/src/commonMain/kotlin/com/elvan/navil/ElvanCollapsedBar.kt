@@ -91,13 +91,13 @@ fun ElvanCollapsedBar(
 ) {
     val statusBarHeight = com.elvan.navil.getStatusBarTopPadding()
     val isDesktop = isDesktopWindow
-    val ceiling = if (isDesktop) 16.dp else if (isPinnedAlways && scrollLift == null) statusBarHeight + 8.dp else statusBarHeight + 20.dp
+    val ceiling = if (isDesktop) 16.dp else statusBarHeight + 20.dp
     val density = LocalDensity.current
     val ceilingPx = with(density) { ceiling.toPx() }
 
     val expandedHeightPx = with(density) { expandedHeight.toPx() }
     val currentHeightPx = expandedHeightPx - scrollOffset
-    val currentTopPx = currentHeightPx - with(density) { 64.dp.toPx() }
+    val currentTopPx = currentHeightPx - with(density) { 72.dp.toPx() }
 
     val isPinned = isPinnedAlways || currentTopPx <= ceilingPx
     val finalTopPx = if (isPinned) ceilingPx else currentTopPx

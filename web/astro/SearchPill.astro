@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import '../writing-controls.css';
+interface Props {
+  id: string;
+  placeholder: string;
+  searchLabel: string;
+  closeLabel: string;
+  placeholderKey?: string;
+  searchLabelKey?: string;
+  closeLabelKey?: string;
+  hidden?: boolean;
+}
+const { id, placeholder, searchLabel, closeLabel, placeholderKey, searchLabelKey, closeLabelKey, hidden = false } = Astro.props;
+---
+<div class="writing-search-dock" {id} role="search" {hidden}>
+  <label class="writing-search-pill">
+    <Icon name="MagnifyingGlass" size={20} />
+    <input type="search" enterkeyhint="search" data-ui-placeholder={placeholderKey} {placeholder} data-ui-label={searchLabelKey} aria-label={searchLabel} />
+  </label>
+  <button type="button" data-ui-label={closeLabelKey} aria-label={closeLabel}>
+    <Icon name="X" size={20} />
+  </button>
+</div>

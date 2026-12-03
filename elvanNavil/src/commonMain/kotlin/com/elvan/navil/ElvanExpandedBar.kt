@@ -99,7 +99,7 @@ fun ElvanExpandedBar(
         val textWidthPx = minOf(rawTextWidthPx, maxAvailableWidthPx)
         val textHeightPx = fullLayout.size.height.toFloat()
 
-        val targetLeftPx = with(density) { if (hasLeadingWidget || onBack != null) 74.dp.toPx() else 24.dp.toPx() }
+        val targetLeftPx = with(density) { if (hasLeadingWidget || onBack != null) 76.dp.toPx() else 24.dp.toPx() }
         // Closed, the title is one line of the usual 22sp beside the buttons, ending in "..." where the room runs out
         val closedRoomPx = screenWidthPx - targetLeftPx - with(density) { (if (hasActions) 78.dp else 16.dp).toPx() }
         val finalScale = 22f / 34f
@@ -114,9 +114,9 @@ fun ElvanExpandedBar(
         val currentLeftPx = centeredLeftPx + (endLeftPx - centeredLeftPx) * t
         val currentLeftDp = with(density) { currentLeftPx.toDp() }
 
-        // 3. Compute Y endpoints (bottom of expanded bar to ceiling + 44dp)
-        val startTextBottomPx = maxExtentPx - with(density) { 100.dp.toPx() }
-        val targetTextBottomPx = ceilingPx + with(density) { 44.dp.toPx() }
+        // 3. Compute Y endpoints (bottom of expanded bar centered into the 48dp collapsed pill row)
+        val startTextBottomPx = maxExtentPx - with(density) { 114.dp.toPx() }
+        val targetTextBottomPx = ceilingPx + with(density) { 42.dp.toPx() }
         val currentTextBottomPx = startTextBottomPx + (targetTextBottomPx - startTextBottomPx) * t
         val currentTopPx = currentTextBottomPx - textHeightPx
         val currentTopDp = with(density) { currentTopPx.toDp() }
@@ -182,13 +182,13 @@ fun ElvanExpandedBar(
             // They are fully gone before their top reaches the status bar, so they never run into the camera.
             val blockHeightPx = wrappedLayout?.size?.height?.toFloat() ?: textHeightPx
             val blockTopAtRestPx = startTextBottomPx - blockHeightPx
-            val goneAtTopPx = statusBarHeightPx + with(density) { 16.dp.toPx() }
+            val goneAtTopPx = ceilingPx
             val goneAtScrollPx = (blockTopAtRestPx - goneAtTopPx).coerceAtLeast(1f)
             val blockAlpha = 1f - smooth(scrollOffsetPx / goneAtScrollPx)
             // Then the one line fades in on the back-button row, rising with it until the row docks (never both at once).
             val lineAlpha = smooth((scrollOffsetPx - goneAtScrollPx) / (handoffShrinkOffsetPx - goneAtScrollPx).coerceAtLeast(1f))
-            val rowTopPx = maxOf(ceilingPx, maxExtentPx - scrollOffsetPx - with(density) { 64.dp.toPx() })
-            val lineBottomPx = rowTopPx + with(density) { 44.dp.toPx() }
+            val rowTopPx = maxOf(ceilingPx, maxExtentPx - scrollOffsetPx - with(density) { 72.dp.toPx() })
+            val lineBottomPx = rowTopPx + with(density) { 42.dp.toPx() }
             if (blockAlpha > 0f && wrappedLayout != null) {
                 Text(
                     text = safeTitle,

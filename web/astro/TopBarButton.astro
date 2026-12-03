@@ -1,0 +1,8 @@
+---
+interface Props { id?: string; label: string; labelKey?: string; controls?: string }
+const { id, label, labelKey, controls } = Astro.props;
+---
+
+<button type="button" {id} class="top-dot-btn" data-mobile-menu-trigger={controls ? '' : undefined} data-ui-label={labelKey} aria-label={label} aria-controls={controls} aria-expanded={controls ? 'false' : undefined}>
+  <slot><span aria-hidden="true">⋮</span></slot>
+</button>

@@ -75,84 +75,84 @@ val LocalShellColors = staticCompositionLocalOf<ShellColors> {
     error("No ShellColors provided")
 }
 
+fun darkShellColors(): ShellColors = ShellColors(
+    isDark = true,
+    background = Color.Black,
+    surface = Color(0xFF111111),
+    accent = Color.White,
+    textPrimary = Color.White,
+    textSecondary = Color.White.copy(alpha = 0.60f),
+    textTertiary = Color.White.copy(alpha = 0.50f),
+    textQuaternary = Color.White.copy(alpha = 0.24f),
+    border = Color(0xFF555555),
+    glassBorder = Color(0x1AFFFFFF),
+    pillBackground = Color(0xFF1E1E1E),
+    pillBorder = Color(0xFF333333),
+    ripple = Color.White.copy(alpha = 0.16f),
+    floatingBg = Color(0xFF1E1E1E),
+    floatingBorder = Color(0xFF333333),
+    iconBg = Color.White.copy(alpha = 0.08f),
+    divider = Color.White.copy(alpha = 0.04f),
+    icon = Color.White,
+    iconInactive = Color.White.copy(alpha = 0.50f),
+    modeAccent = Color.White,
+    accentBright = Color.White,
+    accentDark = Color(0xFFE5E5EA),
+    accentContainer = Color.White.copy(alpha = 0.12f),
+    iconAccent = Color.White,
+    error = Color(0xFFFFB4AB),
+    // Each kind of card has its own colour on its icon (bright in dark mode)
+    invoiceColor = Color(0xFF5C9DFF),
+    receiptColor = Color(0xFF4FCB8A),
+    itemColor = Color(0xFFF4B94F),
+    customerColor = Color(0xFFB79CF7),
+    invoiceGradient = listOf(Color(0xFF8CC8FF), Color(0xFF3D86FF)),
+    receiptGradient = listOf(Color(0xFF7DEBB1), Color(0xFF2CA865)),
+    itemGradient = listOf(Color(0xFFFFE073), Color(0xFFDC8E1E)),
+    customerGradient = listOf(Color(0xFFDFCEFF), Color(0xFF9774EE))
+)
+
+fun lightShellColors(): ShellColors = ShellColors(
+    isDark = false,
+    background = Color(0xFFF5F5F7),
+    surface = Color.White,
+    accent = Color(0xFF1D1D1F),
+    textPrimary = Color.Black,
+    textSecondary = Color.Black.copy(alpha = 0.64f),
+    textTertiary = Color.Black.copy(alpha = 0.56f),
+    textQuaternary = Color.Black.copy(alpha = 0.26f),
+    border = Color(0xFFAAAAAA),
+    glassBorder = Color(0x14000000),
+    pillBackground = Color.White,
+    pillBorder = Color(0xFFE5E5E7),
+    ripple = Color.Black.copy(alpha = 0.08f),
+    floatingBg = Color.White,
+    floatingBorder = Color.White,
+    iconBg = Color.Black.copy(alpha = 0.06f),
+    divider = Color.Black.copy(alpha = 0.04f),
+    icon = Color.Black,
+    iconInactive = Color.Black.copy(alpha = 0.56f),
+    modeAccent = Color.Black,
+    accentBright = Color(0xFF1D1D1F),
+    accentDark = Color.Black,
+    accentContainer = Color.Black.copy(alpha = 0.08f),
+    iconAccent = Color(0xFF1D1D1F),
+    error = Color(0xFFBA1A1A),
+    // Light mode: clear, bright tones, not dark ones
+    invoiceColor = Color(0xFF1E7BF2),
+    receiptColor = Color(0xFF16A864),
+    itemColor = Color(0xFFE8930C),
+    customerColor = Color(0xFF8A5CE6),
+    invoiceGradient = listOf(Color(0xFF4AA0FF), Color(0xFF0F58BE)),
+    receiptGradient = listOf(Color(0xFF2ED272), Color(0xFF0F7437)),
+    itemGradient = listOf(Color(0xFFFFB020), Color(0xFFC46602)),
+    customerGradient = listOf(Color(0xFFAC84FA), Color(0xFF6636CA))
+)
+
 @Composable
 fun rememberShellColors(): ShellColors {
     val isDark = NavilTheme.isDark()
     return remember(isDark) {
-        if (isDark) {
-            ShellColors(
-                isDark = true,
-                background = Color.Black,
-                surface = Color(0xFF111111),
-                accent = Color.White,
-                textPrimary = Color.White,
-                textSecondary = Color.White.copy(alpha = 0.60f),
-                textTertiary = Color.White.copy(alpha = 0.50f),
-                textQuaternary = Color.White.copy(alpha = 0.24f),
-                border = Color(0xFF555555),
-                glassBorder = Color(0x1AFFFFFF),
-                pillBackground = Color(0xFF1E1E1E),
-                pillBorder = Color(0xFF333333),
-                ripple = Color.White.copy(alpha = 0.16f),
-                floatingBg = Color(0xFF1E1E1E),
-                floatingBorder = Color(0xFF333333),
-                iconBg = Color.White.copy(alpha = 0.08f),
-                divider = Color.White.copy(alpha = 0.04f),
-                icon = Color.White,
-                iconInactive = Color.White.copy(alpha = 0.50f),
-                modeAccent = Color.White,
-                accentBright = Color.White,
-                accentDark = Color(0xFFE5E5EA),
-                accentContainer = Color.White.copy(alpha = 0.12f),
-                iconAccent = Color.White,
-                error = Color(0xFFFFB4AB),
-                // Each kind of card has its own colour on its icon (bright in dark mode)
-                invoiceColor = Color(0xFF5C9DFF),
-                receiptColor = Color(0xFF4FCB8A),
-                itemColor = Color(0xFFF4B94F),
-                customerColor = Color(0xFFB79CF7),
-                invoiceGradient = listOf(Color(0xFF8CC8FF), Color(0xFF3D86FF)),
-                receiptGradient = listOf(Color(0xFF7DEBB1), Color(0xFF2CA865)),
-                itemGradient = listOf(Color(0xFFFFE073), Color(0xFFDC8E1E)),
-                customerGradient = listOf(Color(0xFFDFCEFF), Color(0xFF9774EE))
-            )
-        } else {
-            ShellColors(
-                isDark = false,
-                background = Color(0xFFF5F5F7),
-                surface = Color.White,
-                accent = Color(0xFF1D1D1F),
-                textPrimary = Color.Black,
-                textSecondary = Color.Black.copy(alpha = 0.64f),
-                textTertiary = Color.Black.copy(alpha = 0.56f),
-                textQuaternary = Color.Black.copy(alpha = 0.26f),
-                border = Color(0xFFAAAAAA),
-                glassBorder = Color(0x14000000),
-                pillBackground = Color.White,
-                pillBorder = Color(0xFFE5E5E7),
-                ripple = Color.Black.copy(alpha = 0.08f),
-                floatingBg = Color.White,
-                floatingBorder = Color.White,
-                iconBg = Color.Black.copy(alpha = 0.06f),
-                divider = Color.Black.copy(alpha = 0.04f),
-                icon = Color.Black,
-                iconInactive = Color.Black.copy(alpha = 0.56f),
-                modeAccent = Color.Black,
-                accentBright = Color(0xFF1D1D1F),
-                accentDark = Color.Black,
-                accentContainer = Color.Black.copy(alpha = 0.08f),
-                iconAccent = Color(0xFF1D1D1F),
-                error = Color(0xFFBA1A1A),
-                // Light mode: clear, bright tones, not dark ones
-                invoiceColor = Color(0xFF1E7BF2),
-                receiptColor = Color(0xFF16A864),
-                itemColor = Color(0xFFE8930C),
-                customerColor = Color(0xFF8A5CE6),
-                invoiceGradient = listOf(Color(0xFF4AA0FF), Color(0xFF0F58BE)),
-                receiptGradient = listOf(Color(0xFF2ED272), Color(0xFF0F7437)),
-                itemGradient = listOf(Color(0xFFFFB020), Color(0xFFC46602)),
-                customerGradient = listOf(Color(0xFFAC84FA), Color(0xFF6636CA))
-            )
-        }
+        if (isDark) darkShellColors() else lightShellColors()
     }
 }

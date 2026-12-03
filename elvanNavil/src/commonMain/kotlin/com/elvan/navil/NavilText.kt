@@ -9,8 +9,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /** The few words the shell writes itself. An app translates them by providing [LocalNavilText]. */
 enum class NavilText(val english: String) {
-    Add("Add"), All("All"), Back("Back"), Cancel("Cancel"), CancelButton("Cancel"), Edit("Edit"), HidePassword("Hide password"),
-    More("More"), Save("Save"), Search("Search..."), Select("Select"), Selected("Selected"), ShowPassword("Show password")
+    Add("Add"), All("All"), Back("Back"), Cancel("Cancel"), CancelButton("Cancel"), Discard("Discard"), Edit("Edit"), HidePassword("Hide password"),
+    More("More"), Preview("Preview"), Save("Save"), Search("Search..."), Select("Select"), Selected("Selected"), ShowPassword("Show password")
 }
 
 /** Called where the word is drawn, so an app's language lookup sees that spot's language. */

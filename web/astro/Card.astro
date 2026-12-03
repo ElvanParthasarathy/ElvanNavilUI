@@ -1,0 +1,9 @@
+---
+interface Props { href?: string; class?: string }
+const { href, class: className } = Astro.props;
+const Tag = href ? 'a' : 'article';
+---
+
+<Tag {href} class:list={['navil-ui-card', className]}>
+  <slot />
+</Tag>

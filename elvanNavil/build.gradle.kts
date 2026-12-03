@@ -50,3 +50,32 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+publishing {
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            name.set("Elvan Navil UI")
+            description.set("Reusable Compose Multiplatform design system for Elvan apps (Android and Desktop).")
+            url.set("https://github.com/ElvanParthasarathy/ElvanNavilUI")
+            licenses {
+                license {
+                    name.set("MIT License")
+                    url.set("https://opensource.org/licenses/MIT")
+                }
+            }
+            developers {
+                developer {
+                    id.set("ElvanParthasarathy")
+                    name.set("Elvan Parthasarathy")
+                    email.set("elvanpartha@gmail.com")
+                    url.set("https://elvannavil.vercel.app")
+                }
+            }
+            scm {
+                connection.set("scm:git:https://github.com/ElvanParthasarathy/ElvanNavilUI.git")
+                developerConnection.set("scm:git:ssh://git@github.com/ElvanParthasarathy/ElvanNavilUI.git")
+                url.set("https://github.com/ElvanParthasarathy/ElvanNavilUI")
+            }
+        }
+    }
+}

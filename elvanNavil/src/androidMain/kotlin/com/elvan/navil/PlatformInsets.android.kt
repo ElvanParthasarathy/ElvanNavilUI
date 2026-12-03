@@ -58,3 +58,80 @@ actual fun getImeBottomPadding(): Dp =
 @Composable
 actual fun Modifier.navigationBarsPaddingIfMobile(): Modifier =
     this.windowInsetsPadding(WindowInsets.navigationBars)
+
+internal actual fun dialogBlurAvailable(): Boolean {
+    val view = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    return view
+}
+
+internal actual fun edgeToEdgeDialogProperties(
+    dismissOnBackPress: Boolean,
+    dismissOnClickOutside: Boolean
+) = androidx.compose.ui.window.DialogProperties(
+    dismissOnBackPress = dismissOnBackPress,
+    dismissOnClickOutside = dismissOnClickOutside,
+    usePlatformDefaultWidth = false,
+    decorFitsSystemWindows = false
+)
+
+@Composable
+internal actual fun ConfigureDialogWindow(isDark: Boolean, clearDim: Boolean) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    fun findDialogWindow(): android.view.Window? {
+        var current: android.view.ViewParent? = view.parent
+        while (current != null) {
+            if (current is androidx.compose.ui.window.DialogWindowProvider) return current.window
+            current = current.parent
+        }
+        var ctx = view.context
+        while (ctx is android.content.ContextWrapper) {
+            if (ctx is android.app.Dialog) return ctx.window
+            ctx = ctx.baseContext
+        }
+        return null
+    }
+    fun applySystemBars(window: android.view.Window) {
+        val decorView = window.decorView
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        decorView.setPadding(0, 0, 0, 0)
+        window.setLayout(android.view.WindowManager.LayoutParams.MATCH_PARENT, android.view.WindowManager.LayoutParams.MATCH_PARENT)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && window.windowManager.isCrossWindowBlurEnabled) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = window.attributes.apply { blurBehindRadius = 48 }
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+        if (clearDim) {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            window.setDimAmount(0f)
+            window.setWindowAnimations(0)
+        }
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
+        androidx.core.view.WindowCompat.getInsetsController(window, decorView).apply {
+            isAppearanceLightNavigationBars = !isDark
+            isAppearanceLightStatusBars = !isDark
+        }
+    }
+    androidx.compose.runtime.SideEffect { findDialogWindow()?.let(::applySystemBars) }
+    androidx.compose.runtime.DisposableEffect(isDark) {
+        findDialogWindow()?.let(::applySystemBars)
+        view.post { findDialogWindow()?.let(::applySystemBars) }
+        onDispose {}
+    }
+}

@@ -23,3 +23,13 @@ expect fun getImeBottomPadding(): Dp
 
 @Composable
 expect fun Modifier.navigationBarsPaddingIfMobile(): Modifier
+
+internal expect fun dialogBlurAvailable(): Boolean
+
+internal expect fun edgeToEdgeDialogProperties(
+    dismissOnBackPress: Boolean = true,
+    dismissOnClickOutside: Boolean = true
+): androidx.compose.ui.window.DialogProperties
+
+@Composable
+internal expect fun ConfigureDialogWindow(isDark: Boolean, clearDim: Boolean = true)

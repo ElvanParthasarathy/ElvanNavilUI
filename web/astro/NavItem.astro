@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import type { NavilWebIconName as IconName } from './Icon.astro';
+interface Props {
+  href: string;
+  navKey: string;
+  label: string;
+  labelKey?: string;
+  subtitle?: string;
+  tooltip?: string;
+  tooltipKey?: string;
+  badge?: string;
+  icon?: IconName;
+  avatar?: string;
+  prefixes?: readonly string[];
+  visibility?: 'all' | 'mobile' | 'desktop';
+  active?: boolean;
+}
+const { href, navKey, label, labelKey, subtitle, tooltip, tooltipKey, badge, icon, avatar, prefixes, visibility = 'all', active } = Astro.props;
+---
+
+<a
+  {href}
+  data-nav-key={navKey}
+  data-nav-prefixes={prefixes?.join(' ')}
+  data-ui-tip={tooltipKey}
+  data-ui-tip-badge={badge}
+  data-tip={tooltip && badge ? tooltip + ' • ' + badge : tooltip}
+  aria-current={active ? 'page' : undefined}
+  class:list={['nav-item', { active, 'mobile-only-nav-item': visibility === 'mobile', 'desktop-only': visibility === 'desktop' }]}
+>
+  <span class="nav-icon" aria-hidden="true">
+    {icon && <Icon name={icon} weight={navKey === 'about' ? 'regular' : 'light'} size="100%" class="nav-svg-reg" />}
+    {icon && <Icon name={icon} weight="fill" size="100%" class="nav-svg-fill" />}
+    {avatar && <img src={avatar} alt="" class="nav-profile-avatar" draggable="false" />}
+  </span>
+  <div class="nav-text-container">
+    {badge ? (
+      <span class="label">
+        <span data-ui-ta={labelKey}>{label}</span>
+        <span class:list={['nav-badge', 'desktop-only', { 'is-active-badge': active }]}>{badge}</span>
+      </span>
+    ) : <span class="label" data-ui-ta={labelKey}>{label}</span>}
+    {subtitle && <span class="sub-label desktop-only" data-ui-en={labelKey}>{subtitle}</span>}
+  </div>
+</a>
+
+<style>
+  .nav-profile-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+</style>

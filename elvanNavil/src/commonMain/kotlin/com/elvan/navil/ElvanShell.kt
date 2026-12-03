@@ -20,25 +20,38 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.elvan.navil.Dimens
 import com.elvan.navil.ShellColors
 import com.elvan.navil.rememberShellColors
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /** The home screen draws its own trailing-edge landscape controls and gutter; a page inside it must not add a second set. */
@@ -50,6 +63,8 @@ val LocalElvanPaneNoBack = compositionLocalOf { false }
 val LocalElvanScrollState = compositionLocalOf<LazyListState?> { null }
 val LocalElvanTopSpacerHeight = compositionLocalOf<Dp> { 280.dp - Dimens.SectionSpacing }
 val LocalElvanHeaderSettledCollapsed = compositionLocalOf { false }
+val LocalElvanNavbarAlpha = compositionLocalOf { 1f }
+val LocalEdgeMaskOpacity = compositionLocalOf { 1f }
 /** The user's last open/folded choice for the large header, shared by every page and Activity (snapshot state, so no syncing). */
 object GlobalHeaderState {
     val expanded: MutableState<Boolean> = mutableStateOf(true)
@@ -64,6 +79,14 @@ class ElvanShellController(
     val collapseHeader: () -> Unit = {}
 )
 val LocalElvanShellController = compositionLocalOf { ElvanShellController() }
+
+private class BackdropSampleState {
+    var contentBounds by mutableStateOf(Rect.Zero)
+    var barBounds by mutableStateOf(Rect.Zero)
+    var requestedTick by mutableIntStateOf(0)
+    var lastRecordedTick = -1
+    val recorded = Channel<Int>(Channel.CONFLATED)
+}
 
 @Composable
 fun ElvanShell(
@@ -112,6 +135,7 @@ fun ElvanShell(
     val coroutineScope = rememberCoroutineScope()
 
     val selectionTitle = "$selectedCount ${NavilText.Selected.text()}"
+    val edgeMaskOpacity = LocalEdgeMaskOpacity.current
     val effectiveTitle = if (isSelectionMode) selectionTitle else title
 
     val isDesktop = isDesktopWindow
@@ -136,7 +160,8 @@ fun ElvanShell(
         val collisionOffsetDp = expandedHeight - (ceiling + pillHeight)
         val collisionOffsetPx = with(density) { collisionOffsetDp.toPx() }
 
-        val handoffShrinkOffsetDp = if (isCompactHeader) 0.dp else (196.dp - statusBarHeight)
+        // Matches ElvanCollapsedBar (expandedHeight - scrollOffset - 72.dp == ceiling) so title and pills stick together.
+        val handoffShrinkOffsetDp = if (isCompactHeader) 0.dp else (expandedHeight - ceiling - 72.dp).coerceAtLeast(0.dp)
         val handoffShrinkOffsetPx = with(density) { handoffShrinkOffsetDp.toPx() }
 
         val globalHeaderExpanded = LocalGlobalHeaderExpanded.current
@@ -350,7 +375,10 @@ fun ElvanShell(
             },
             expandHeader = {
                 coroutineScope.launch {
-                    if (!scroll.isAtTop()) scroll.scrollToItem(0, 0)
+                    if (!scroll.isAtTop()) {
+                        if (scroll.firstVisibleItemIndex > 80) scroll.scrollToItem(60, 0)
+                        scroll.smoothScrollToTop()
+                    }
                     header.animateToPx(0f, headerTween)
                 }
             },
@@ -380,6 +408,7 @@ fun ElvanShell(
         LocalElvanTopSpacerHeight provides topSpacerHeight,
         LocalElvanHeaderSettledCollapsed provides (isCompactHeader || header.progress >= 1f),
         LocalPortraitPageBottom provides if (!androidLandscape && !isDesktop) portraitBottom else null,
+        LocalElvanNavbarAlpha provides if (showNavbar) effectiveNavOpacity else 1f,
         LocalElvanShellController provides shellController,
         LocalElvanSideBar provides isLandscape
     ) {
@@ -398,7 +427,121 @@ fun ElvanShell(
         val localHazeState = dev.chrisbanes.haze.rememberHazeState()
         val hazeState = LocalHazeState.current ?: localHazeState
         val menuHost = remember { MenuHostState() }
-    androidx.compose.runtime.CompositionLocalProvider(LocalHazeState provides hazeState, LocalMenuHost provides menuHost) {
+        val adaptiveBackdropEnabled = LocalAdaptiveBackdrop.current && (showNavbar || hasFloatingBar)
+        val backdropSampler = remember { BackdropSampleState() }
+        var backdropLuminance by remember { mutableStateOf<Float?>(null) }
+        val contentLayer = if (adaptiveBackdropEnabled) rememberGraphicsLayer() else null
+        val sampleLayer = if (adaptiveBackdropEnabled) rememberGraphicsLayer() else null
+        val hasValidTarget = adaptiveBackdropEnabled &&
+            backdropSampler.contentBounds.width > 1f &&
+            backdropSampler.barBounds.width > 1f &&
+            backdropSampler.barBounds.height > 1f
+
+        if (!adaptiveBackdropEnabled && backdropLuminance != null) {
+            LaunchedEffect(Unit) { backdropLuminance = null }
+        }
+
+        LaunchedEffect(adaptiveBackdropEnabled, sampleLayer) {
+            val layer = sampleLayer ?: return@LaunchedEffect
+            while (isActive) {
+                backdropSampler.recorded.receive()
+                try {
+                    val img = layer.toImageBitmap()
+                    sampleAverageLuminance(img)?.let { lum ->
+                        backdropLuminance = lum
+                    }
+                } catch (_: Throwable) {
+                }
+            }
+        }
+
+        LaunchedEffect(adaptiveBackdropEnabled, hasValidTarget, scroll, effectiveTitle, isSelectionMode) {
+            if (!adaptiveBackdropEnabled || !hasValidTarget) return@LaunchedEffect
+            backdropSampler.requestedTick++
+            delay(180)
+            backdropSampler.requestedTick++
+            delay(280)
+            backdropSampler.requestedTick++
+            snapshotFlow { scroll.isScrollInProgress }.collectLatest { scrolling ->
+                if (scrolling) {
+                    while (isActive) {
+                        backdropSampler.requestedTick++
+                        delay(90)
+                    }
+                } else {
+                    backdropSampler.requestedTick++
+                    delay(260)
+                    backdropSampler.requestedTick++
+                }
+            }
+        }
+
+        LaunchedEffect(adaptiveBackdropEnabled, hasValidTarget, scroll) {
+            if (!adaptiveBackdropEnabled || !hasValidTarget) return@LaunchedEffect
+            snapshotFlow { scroll.firstVisibleItemIndex to scroll.firstVisibleItemScrollOffset }
+                .collectLatest {
+                    if (!scroll.isScrollInProgress) {
+                        delay(80)
+                        backdropSampler.requestedTick++
+                    }
+                }
+        }
+
+        val captureModifier = if (contentLayer != null && sampleLayer != null) {
+            Modifier
+                .onGloballyPositioned { coords ->
+                    if (coords.isAttached) {
+                        val b = coords.boundsInRoot()
+                        if (backdropSampler.contentBounds != b) backdropSampler.contentBounds = b
+                    }
+                }
+                .drawWithContent {
+                    contentLayer.record {
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(contentLayer)
+                    val tick = backdropSampler.requestedTick
+                    val barRect = backdropSampler.barBounds
+                    val contentRect = backdropSampler.contentBounds
+                    if (tick != backdropSampler.lastRecordedTick &&
+                        contentLayer.size.width > 0 &&
+                        contentLayer.size.height > 0 &&
+                        barRect.width > 1f &&
+                        barRect.height > 1f
+                    ) {
+                        val sampleW = 24
+                        val sampleH = 6
+                        val localLeft = barRect.left - contentRect.left
+                        val localTop = barRect.top - contentRect.top
+                        sampleLayer.record(size = IntSize(sampleW, sampleH)) {
+                            drawRect(colors.background)
+                            scale(
+                                scaleX = sampleW / barRect.width,
+                                scaleY = sampleH / barRect.height,
+                                pivot = Offset.Zero
+                            ) {
+                                translate(left = -localLeft, top = -localTop) {
+                                    drawLayer(contentLayer)
+                                }
+                            }
+                            if (edgeMaskOpacity > 0.01f) {
+                                drawRect(colors.background.copy(alpha = (edgeMaskOpacity * 0.25f).coerceIn(0f, 1f)))
+                            }
+                        }
+                        backdropSampler.lastRecordedTick = tick
+                        backdropSampler.recorded.trySend(tick)
+                    }
+                }
+        } else Modifier
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalHazeState provides hazeState,
+        LocalMenuHost provides menuHost,
+        LocalBackdropLuminance provides backdropLuminance,
+        LocalBackdropSampleTarget provides (if (adaptiveBackdropEnabled) ({ rect ->
+            if (backdropSampler.barBounds != rect) backdropSampler.barBounds = rect
+        }) else null)
+    ) {
         Box(
             modifier = shellModifier
         ) {
@@ -409,6 +552,7 @@ fun ElvanShell(
             Box(
                 modifier = Modifier
                     .hazeSource(hazeState)
+                    .then(captureModifier)
                     .fillMaxSize()
                     // Subpages and unhandled landscape screens: exactly match the Home screen's horizontal window insets
                     .then(if (isLandscape && !chromeHandled) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)) else Modifier)
@@ -422,18 +566,21 @@ fun ElvanShell(
             }
 
             if (!isCompactHeader) {
-                // Layer 2: Top Fade Mask (Solid at top, fading down)
+                // Layer 2: Top Fade Mask (eased curve behind status bar and toolbar; navbar sampler untouched)
+                val topEdge = maxOf(edgeMaskOpacity, 0.85f)
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .height(96.dp)
+                        .height(ceiling + pillHeight + 18.dp)
                         .zIndex(10f)
                         .background(
                             Brush.verticalGradient(
-                                0.0f to colors.background,
-                                0.35f to colors.background.copy(alpha = 0.55f),
-                                0.7f to colors.background.copy(alpha = 0.16f),
+                                0.0f to colors.background.copy(alpha = topEdge),
+                                0.22f to colors.background.copy(alpha = 0.76f * topEdge),
+                                0.45f to colors.background.copy(alpha = 0.44f * edgeMaskOpacity),
+                                0.68f to colors.background.copy(alpha = 0.16f * edgeMaskOpacity),
+                                0.86f to colors.background.copy(alpha = 0.04f * edgeMaskOpacity),
                                 1.0f to Color.Transparent
                             )
                         )
@@ -483,16 +630,20 @@ fun ElvanShell(
             } else {
                 // Layer 2: Top Fade Mask — strictly for portrait/desktop, NOT landscape (controls moved to sides)
                 if (!isLandscape && !paneChrome) {
+                    val topEdge = maxOf(edgeMaskOpacity, 0.85f)
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .fillMaxWidth()
-                            .height(ceiling + pillHeight + 14.dp)
+                            .height(ceiling + pillHeight + 18.dp)
                             .zIndex(10f)
                             .background(
                                 Brush.verticalGradient(
-                                    0.0f to colors.background,
-                                    0.65f to colors.background.copy(alpha = 0.85f),
+                                    0.0f to colors.background.copy(alpha = topEdge),
+                                    0.22f to colors.background.copy(alpha = 0.76f * topEdge),
+                                    0.45f to colors.background.copy(alpha = 0.44f * edgeMaskOpacity),
+                                    0.68f to colors.background.copy(alpha = 0.16f * edgeMaskOpacity),
+                                    0.86f to colors.background.copy(alpha = 0.04f * edgeMaskOpacity),
                                     1.0f to Color.Transparent
                                 )
                             )
@@ -624,6 +775,7 @@ fun ElvanShell(
                     // Standard floating navbar / bottom search pill: Smooth subtle gradient, zero solid box.
                     // Content flows freely beneath the navbar.
                     if (!isLandscape) {
+                        val bottomEdge = maxOf(edgeMaskOpacity, 0.85f)
                         Box(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
@@ -632,9 +784,11 @@ fun ElvanShell(
                                 .background(
                                     Brush.verticalGradient(
                                         0.0f to Color.Transparent,
-                                        0.3f to colors.background.copy(alpha = 0.16f),
-                                        0.65f to colors.background.copy(alpha = 0.55f),
-                                        1.0f to colors.background
+                                        0.25f to colors.background.copy(alpha = 0.06f * edgeMaskOpacity),
+                                        0.48f to colors.background.copy(alpha = 0.22f * edgeMaskOpacity),
+                                        0.70f to colors.background.copy(alpha = 0.48f * edgeMaskOpacity),
+                                        0.86f to colors.background.copy(alpha = 0.74f * bottomEdge),
+                                        1.0f to colors.background.copy(alpha = bottomEdge)
                                     )
                                 )
                         )
@@ -663,6 +817,7 @@ fun ElvanShell(
                             .fillMaxWidth()
                             // With no bar floating there, the fade only softens the list's edge above the system gesture area
                             .height(if (hasFloatingBar) (72.dp + 56.dp + 16.dp + navBarsPadding) else (40.dp + navBarsPadding))
+                            .graphicsLayer { alpha = edgeMaskOpacity }
                             .background(
                                 Brush.verticalGradient(
                                     0.0f to Color.Transparent,
@@ -733,5 +888,45 @@ fun ElvanShell(
         }
     }
     }
+}
+
+/** Smooth edge fade gradient (status bar top or gesture bar bottom) matching ElvanShell's subtle edge masks. */
+@Composable
+fun ElvanEdgeFadeMask(
+    topEdge: Boolean,
+    height: Dp,
+    backgroundColor: Color,
+    modifier: Modifier = Modifier,
+    alpha: Float = 1f
+) {
+    val edgeScale = maxOf(LocalEdgeMaskOpacity.current, 0.75f)
+    val effectiveAlpha = (alpha * edgeScale).coerceIn(0f, 1f)
+    if (effectiveAlpha <= 0.01f) return
+    val brush = if (topEdge) {
+        Brush.verticalGradient(
+            0.0f to backgroundColor,
+            0.22f to backgroundColor.copy(alpha = 0.72f),
+            0.46f to backgroundColor.copy(alpha = 0.40f),
+            0.70f to backgroundColor.copy(alpha = 0.14f),
+            0.88f to backgroundColor.copy(alpha = 0.03f),
+            1.0f to Color.Transparent
+        )
+    } else {
+        Brush.verticalGradient(
+            0.0f to Color.Transparent,
+            0.16f to backgroundColor.copy(alpha = 0.04f),
+            0.38f to backgroundColor.copy(alpha = 0.16f),
+            0.62f to backgroundColor.copy(alpha = 0.40f),
+            0.84f to backgroundColor.copy(alpha = 0.72f),
+            1.0f to backgroundColor
+        )
+    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .graphicsLayer { this.alpha = effectiveAlpha }
+            .background(brush)
+    )
 }
 

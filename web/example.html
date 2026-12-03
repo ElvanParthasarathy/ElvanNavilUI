@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elvan Navil UI Web</title>
+<link rel="stylesheet" href="./navil-ui.css">
+<style>body { margin: 0; } .preview { min-block-size: 115vh; } .preview > button { margin-block: 12px; }</style>
+<div id="app">
+  <section class="preview">
+    <h1>Elvan Navil UI Web</h1>
+    <button type="button" id="show-search">Search</button>
+  </section>
+</div>
+<script type="module">
+  import { createCard, createFooter, createSearchPill, mountNavilUI } from './navil-ui.js';
+
+  const pages = [
+    { href: './example.html', key: 'home', label: 'Home', alternateLabel: 'முகப்பு', icon: 'home' },
+    { href: './reading', key: 'reading', label: 'Reading', alternateLabel: 'வாசிப்பு', icon: 'menu_book' },
+    { href: './tools', key: 'tools', label: 'Tools', alternateLabel: 'கருவிகள்', icon: 'build' },
+  ];
+  const preview = document.querySelector('.preview');
+  const message = document.createElement('p');
+  const card = createCard({ content: message });
+  preview.append(card);
+  const choices = document.createElement('div');
+  for (const choice of ['light', 'auto', 'dark']) {
+    const button = document.createElement('button');
+    button.dataset.themeChoice = choice;
+    button.type = 'button';
+    button.textContent = choice;
+    choices.append(button);
+  }
+
+  const footer = createFooter({
+    brand: 'Elvan Navil UI',
+    alternateBrand: 'எல்வன் நவில்',
+    alternateLang: 'ta',
+    brandHref: './example.html',
+    groups: [{ heading: 'Explore', alternateHeading: 'காண்க', links: pages }],
+    copyright: 'Elvan Navil',
+  });
+  const host = document.querySelector('#app');
+  const initialUrl = new URL(location.href);
+  const shell = mountNavilUI(host, {
+    title: 'Home',
+    links: pages,
+    mobileMenu: [{ label: 'Appearance', content: choices }],
+    desktopActions: [choices.cloneNode(true)],
+    footer,
+    onNavigate(path) {
+      history.replaceState(null, '', path);
+      updatePage();
+    },
+  });
+
+  function updatePage() {
+    const page = pages.find(item => new URL(item.href, initialUrl).pathname === location.pathname) ?? pages[0];
+    shell.setTitle(page.label);
+    message.textContent = page.label;
+    shell.refresh();
+  }
+  const search = createSearchPill({
+    onSearch(value) { card.hidden = Boolean(value) && !message.textContent.toLowerCase().includes(value.toLowerCase()); },
+  });
+  shell.element.append(search.node);
+  document.querySelector('#show-search').addEventListener('click', event => search.open(event.currentTarget));
+  updatePage();
+  await shell.ready;
+</script>
+</html>
