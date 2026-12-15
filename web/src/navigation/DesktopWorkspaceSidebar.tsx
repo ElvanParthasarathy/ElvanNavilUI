@@ -112,7 +112,7 @@ export function DesktopWorkspaceSidebar({
             <>
               <span className="workspace-brand-mark" aria-hidden="true">
                 {brandAvatarSrc ? (
-                  <img src={brandAvatarSrc} alt="" draggable={false} />
+                  <img src={brandAvatarSrc} alt="" draggable={false} referrerPolicy="no-referrer" />
                 ) : (
                   <ElvanIcon name="User" size={20} weight="regular" />
                 )}
@@ -143,7 +143,7 @@ export function DesktopWorkspaceSidebar({
                     <>
                       {item.avatarSrc ? (
                         <span className="workspace-nav-avatar" aria-hidden="true">
-                          <img src={item.avatarSrc} alt="" draggable={false} />
+                          <img src={item.avatarSrc} alt="" draggable={false} referrerPolicy="no-referrer" />
                         </span>
                       ) : item.icon ? (
                         <ElvanIcon

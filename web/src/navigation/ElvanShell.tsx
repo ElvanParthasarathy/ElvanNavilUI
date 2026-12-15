@@ -488,7 +488,7 @@ export function ElvanShell({
                           <>
                             <span className="nav-icon" aria-hidden="true">
                               {item.avatarSrc ? (
-                                <img src={item.avatarSrc} alt="" className="nav-profile-avatar" draggable={false} />
+                                <img src={item.avatarSrc} alt="" className="nav-profile-avatar" draggable={false} referrerPolicy="no-referrer" />
                               ) : item.icon ? (
                                 <>
                                   <ElvanIcon name={item.icon} weight={item.iconWeight ?? 'light'} size="100%" className="nav-svg-reg" />
