@@ -594,3 +594,170 @@
         display: none !important;
     }
 }
+
+/* Unified desktop toolbar: one stable row, aligned with the content gutter.
+   Contextual search and global search share the same control surface. */
+@media (min-width: 769px) {
+  #app-shell > .desktop-topbar {
+    --toolbar-control-height: 40px;
+    --toolbar-control-fill: var(--bg-panel);
+    --toolbar-control-hover: color-mix(in srgb, var(--text-main) 6%, var(--bg-panel));
+  }
+
+  #app-shell > .desktop-topbar .desktop-topbar-content-zone {
+    padding: 0 var(--desktop-gutter, 24px);
+    gap: 16px;
+  }
+
+  #app-shell > .desktop-topbar .desktop-topbar-left {
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  #app-shell > .desktop-topbar .desktop-topbar-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #app-shell > .desktop-topbar .desktop-topbar-right {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 78%;
+  }
+
+  #app-shell > .desktop-topbar .topbar-controls-area {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  #app-shell > .desktop-topbar :is(.desktop-topbar-pill-btn, .desktop-topbar-circle-back-btn, .topbar-controls-area .minimal-search, .topbar-controls-area .pagination-toggle-btn, .elvan-toolbar-filter) {
+    box-sizing: border-box;
+    min-height: var(--toolbar-control-height);
+    height: var(--toolbar-control-height);
+    border-radius: 999px;
+    background: var(--toolbar-control-fill);
+    border: 1px solid var(--border-light) !important;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-size: .88rem;
+  }
+
+  #app-shell > .desktop-topbar :is(.desktop-topbar-circle-back-btn, .topbar-controls-area .pagination-toggle-btn) {
+    width: var(--toolbar-control-height);
+    flex-shrink: 0;
+  }
+
+  #app-shell > .desktop-topbar .topbar-controls-area .minimal-search,
+  #app-shell > .desktop-topbar .topbar-controls-area .minimal-search:focus-within {
+    width: clamp(140px, 19vw, 300px);
+    min-width: 100px;
+    flex: 0 1 auto;
+    padding-inline: 12px;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  #app-shell > .desktop-topbar .topbar-controls-area .minimal-search input {
+    min-width: 0;
+    font-size: .88rem;
+  }
+
+  #app-shell > .desktop-topbar .topbar-controls-area .filter-icon-wrapper {
+    height: var(--toolbar-control-height) !important;
+    padding-inline: 12px !important;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  #app-shell > .desktop-topbar .topbar-controls-area .filter-icon-wrapper::before {
+    background: var(--toolbar-control-fill);
+    border: 1px solid var(--border-light);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  #app-shell > .desktop-topbar .topbar-controls-area .desktop-filter-trigger {
+    height: var(--toolbar-control-height);
+    min-width: 0;
+  }
+
+  #app-shell > .desktop-topbar .desktop-filter-trigger > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+
+  #app-shell > .desktop-topbar :is(.desktop-topbar-pill-btn, .desktop-topbar-circle-back-btn, .topbar-controls-area .minimal-search, .elvan-toolbar-filter):hover,
+  #app-shell > .desktop-topbar .topbar-controls-area .filter-icon-wrapper:hover::before {
+    background: var(--toolbar-control-hover);
+    transform: none;
+  }
+
+  #app-shell > .desktop-topbar :is(.minimal-search, .elvan-toolbar-filter, .filter-icon-wrapper):focus-within {
+    outline: 2px solid var(--text-muted) !important;
+    outline-offset: 2px;
+  }
+}
+
+/* Native select remains keyboard-accessible; the chevron and pill match search. */
+.elvan-toolbar-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  height: 40px;
+}
+
+.elvan-toolbar-filter > select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0 30px 0 12px;
+  border-radius: inherit;
+  color: var(--text-main);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.elvan-toolbar-filter > select option {
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+
+.elvan-toolbar-filter > svg {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: var(--text-muted);
+}
+
+@media (min-width: 769px) {
+  #app-shell .products-topbar-controls .elvan-toolbar-filter {
+    flex: 0 1 160px;
+    width: clamp(112px, 12vw, 160px);
+  }
+
+  #app-shell .products-topbar-controls .minimal-search {
+    flex: 1 1 260px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1050px) {
+  #app-shell > .desktop-topbar .desktop-topbar-content-zone { gap: 8px; }
+  #app-shell > .desktop-topbar .topbar-controls-area { gap: 6px; }
+  #app-shell > .desktop-topbar .topbar-controls-area .minimal-search { width: 150px; }
+  #app-shell .products-topbar-controls .elvan-toolbar-filter { width: 120px; flex-basis: 120px; }
+  #app-shell > .desktop-topbar .desktop-filter-trigger > span { max-width: 100px; }
+}
