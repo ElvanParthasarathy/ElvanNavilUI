@@ -1,0 +1,247 @@
+/* ==========================================================================
+   Elvan UI — Authoritative Centralized Design Tokens
+   Derived directly from the original Elvan visual tokens and synchronized
+   semantically with Compose Multiplatform (ShellColors.kt & Dimens.kt).
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --elvan-font-sans: "ElvanSans", sans-serif;
+  --elvan-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --navil-font: var(--elvan-font-sans);
+
+  --elvan-fw-regular: 400;
+  --elvan-fw-medium: 500;
+  --elvan-fw-semibold: 600;
+  --elvan-fw-bold: 700;
+  --elvan-fw-extrabold: 800;
+
+  --elvan-text-display: clamp(2.3rem, 6.5vw, 5.4rem);
+  --elvan-text-h1: clamp(1.6rem, 2.6vw, 2.4rem);
+  --elvan-text-h2: clamp(1.25rem, 1.8vw, 1.55rem);
+  --elvan-text-h3: 1.125rem;
+  --elvan-text-body-lg: 1.0625rem;
+  --elvan-text-body: 0.96875rem;
+  --elvan-text-sm: 0.875rem;
+  --elvan-text-xs: 0.75rem;
+
+  --elvan-lh-tight: 1.2;
+  --elvan-lh-base: 1.5;
+  --elvan-lh-reading: 1.8;
+  --elvan-lh-tamil: 1.65;
+  --tamil-line-height: var(--elvan-lh-tamil);
+
+  --elvan-ls-tight: -0.02em;
+  --elvan-ls-normal: 0em;
+  --elvan-ls-wide: 0.04em;
+
+  /* Spacing Scale */
+  --elvan-space-0: 0px;
+  --elvan-space-1: 4px;
+  --elvan-space-2: 8px;
+  --elvan-space-3: 12px;
+  --elvan-space-4: 16px;
+  --elvan-space-5: 20px;
+  --elvan-space-6: 24px;
+  --elvan-space-8: 32px;
+  --elvan-space-10: 40px;
+  --elvan-space-12: 48px;
+  --elvan-space-16: 64px;
+
+  /* Original Shell & Layout Tokens */
+  --elvan-gutter: clamp(20px, 2.25vw, 36px);
+  --elvan-content-max: 1200px;
+  --elvan-reading-max: 800px;
+  --elvan-control-sm: 34px;
+  --elvan-control-md: 42px;
+  --elvan-control-lg: 48px;
+  --elvan-touch-min: 44px;
+
+  /* Shape Tokens */
+  --elvan-radius-xs: 6px;
+  --elvan-radius-sm: 10px;
+  --elvan-radius-md: 16px;
+  --elvan-radius-lg: 20px;
+  --elvan-radius-xl: 24px;
+  --elvan-radius-sheet: 28px;
+  --elvan-radius-pill: 9999px;
+  --elvan-border-width: 1px;
+
+  /* Motion Tokens */
+  --elvan-duration-fast: 140ms;
+  --elvan-duration-base: 220ms;
+  --elvan-duration-slow: 320ms;
+  --elvan-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --elvan-ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+  --elvan-ease-exit: cubic-bezier(0.35, 0, 0.75, 0.15);
+
+  /* Z-Index Scale */
+  --elvan-z-base: 2;
+  --elvan-z-sticky: 20;
+  --elvan-z-sidebar: 990;
+  --elvan-z-header: 1000;
+  --elvan-z-backdrop: 1098;
+  --elvan-z-drawer: 1102;
+  --elvan-z-popover: 1500;
+  --elvan-z-tooltip: 2500;
+  --elvan-z-toast: 2600;
+
+  /* Exact Light Palette (from fec8781/src/வடிவமைப்பு/முகப்புஎண்.css + shell.css) */
+  --bg-app: #F5F5F7;
+  --bg-app-rgb: 245, 245, 247;
+  --bg-panel: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --text-main: #1D1D1F;
+  --text-muted: #3C3C43;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --border-light: rgba(0, 0, 0, 0.05);
+  --nav-hover: rgba(0, 0, 0, 0.08);
+  --accent-color: #000000;
+  --accent-text: #FFFFFF;
+  --link-color: var(--text-main);
+  --shell-bg: rgba(245, 245, 247, 0.82);
+  --shell-border: rgba(0, 0, 0, 0.07);
+  --topbar-height: 64px;
+
+  --floating-glass-fill: rgba(255, 255, 255, 0.68);
+  --floating-glass-pill: rgba(255, 255, 255, 0.80);
+  --floating-glass-pill-hover: color-mix(in srgb, var(--text-main) 6.5%, rgba(255, 255, 255, 0.84));
+  --floating-popup-fill: rgba(255, 255, 255, 0.92);
+  --floating-pill-active: rgba(0, 0, 0, 0.085);
+  --floating-pill-hover: rgba(0, 0, 0, 0.055);
+  --floating-glass-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.06),
+    0 10px 30px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+  --floating-popup-filter: blur(32px) saturate(145%);
+
+  --mobile-glass-fill: rgba(255, 255, 255, 0.79);
+  --mobile-glass-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(0, 0, 0, 0.05);
+
+  /* Mapped --elvan-* Tokens */
+  --elvan-bg-app: var(--bg-app);
+  --elvan-bg-surface: var(--bg-panel);
+  --elvan-bg-elevated: #ffffff;
+  --elvan-bg-subtle: #ededf0;
+  --elvan-bg-glass: var(--floating-glass-fill);
+  --elvan-bg-glass-strong: var(--floating-popup-fill);
+
+  --elvan-text-primary: var(--text-main);
+  --elvan-text-secondary: rgba(29, 29, 31, 0.78);
+  --elvan-text-muted: var(--text-muted);
+  --elvan-text-tertiary: rgba(29, 29, 31, 0.52);
+
+  --elvan-accent: var(--text-main);
+  --elvan-accent-contrast: #ffffff;
+  --elvan-link: var(--text-main);
+  --elvan-link-hover: #005bb5;
+
+  --elvan-hover: var(--nav-hover);
+  --elvan-active: var(--floating-pill-active);
+  --elvan-border: var(--border-color);
+  --elvan-border-strong: rgba(0, 0, 0, 0.18);
+  --elvan-divider: var(--border-light);
+  --elvan-focus-ring: var(--text-main);
+
+  --elvan-success: #2e7d32;
+  --elvan-success-soft: rgba(46, 125, 50, 0.12);
+  --elvan-warning: #b45309;
+  --elvan-warning-soft: rgba(180, 83, 9, 0.12);
+  --elvan-error: #ba1a1a;
+  --elvan-error-soft: rgba(186, 26, 26, 0.12);
+  --elvan-info: #0072de;
+  --elvan-info-soft: rgba(0, 114, 222, 0.12);
+
+  --elvan-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.04);
+  --elvan-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.04);
+  --elvan-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.12);
+  --elvan-glass-blur: blur(26px) saturate(150%);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg-app: #000000;
+  --bg-app-rgb: 0, 0, 0;
+  --bg-panel: #121212;
+  --bg-card: #121212;
+  --text-main: #FFFFFF;
+  --text-muted: #8E8E93;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-light: rgba(255, 255, 255, 0.05);
+  --nav-hover: rgba(255, 255, 255, 0.1);
+  --accent-color: #FFFFFF;
+  --accent-text: #000000;
+  --link-color: var(--text-main);
+  --shell-bg: rgba(0, 0, 0, 0.82);
+  --shell-border: rgba(255, 255, 255, 0.07);
+
+  --floating-glass-fill: rgba(24, 24, 28, 0.66);
+  --floating-glass-pill: rgba(30, 30, 36, 0.82);
+  --floating-glass-pill-hover: color-mix(in srgb, var(--text-main) 8.5%, rgba(36, 36, 44, 0.84));
+  --floating-popup-fill: rgba(24, 24, 28, 0.93);
+  --floating-pill-active: rgba(255, 255, 255, 0.14);
+  --floating-pill-hover: rgba(255, 255, 255, 0.08);
+  --floating-glass-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.11);
+
+  --mobile-glass-fill: rgba(24, 24, 28, 0.78);
+  --mobile-glass-shadow:
+    0 6px 24px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.10);
+
+  --elvan-bg-app: var(--bg-app);
+  --elvan-bg-surface: var(--bg-panel);
+  --elvan-bg-elevated: #18181c;
+  --elvan-bg-subtle: #1c1c1f;
+  --elvan-bg-glass: var(--floating-glass-fill);
+  --elvan-bg-glass-strong: var(--floating-popup-fill);
+
+  --elvan-text-primary: var(--text-main);
+  --elvan-text-secondary: rgba(255, 255, 255, 0.78);
+  --elvan-text-muted: var(--text-muted);
+  --elvan-text-tertiary: rgba(255, 255, 255, 0.52);
+
+  --elvan-accent: var(--text-main);
+  --elvan-accent-contrast: #000000;
+  --elvan-link: var(--text-main);
+  --elvan-link-hover: #8cc8ff;
+
+  --elvan-hover: var(--nav-hover);
+  --elvan-active: var(--floating-pill-active);
+  --elvan-border: var(--border-color);
+  --elvan-border-strong: rgba(255, 255, 255, 0.22);
+  --elvan-divider: var(--border-light);
+  --elvan-focus-ring: var(--text-main);
+
+  --elvan-success: #4caf50;
+  --elvan-success-soft: rgba(76, 175, 80, 0.16);
+  --elvan-warning: #f4b94f;
+  --elvan-warning-soft: rgba(244, 185, 79, 0.16);
+  --elvan-error: #ffb4ab;
+  --elvan-error-soft: rgba(255, 180, 171, 0.16);
+  --elvan-info: #5c9dff;
+  --elvan-info-soft: rgba(92, 157, 255, 0.16);
+
+  --elvan-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --elvan-shadow-md: 0 10px 40px rgba(0, 0, 0, 0.3);
+  --elvan-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --elvan-duration-fast: 0ms;
+    --elvan-duration-base: 0ms;
+    --elvan-duration-slow: 0ms;
+  }
+}

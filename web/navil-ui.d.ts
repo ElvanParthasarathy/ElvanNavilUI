@@ -72,6 +72,7 @@ export function createSearchPill(options?: {
   label?: string;
   placeholder?: string;
   closeLabel?: string;
+  clearLabel?: string;
   onSearch?: (value: string) => void;
   hidden?: boolean;
 }): {

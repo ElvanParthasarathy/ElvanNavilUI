@@ -76,3 +76,31 @@ For React Router, pass the path from `useLocation()` and the function from `useN
 - Set `--navil-font` on an ancestor to use your project’s typeface. Theme choice buttons use `data-theme-choice="light"`, `"auto"`, or `"dark"`. The runtime sets `data-theme` on the document and follows system appearance in auto mode.
 
 The package exports JavaScript and CSS with no browser framework or build dependency. Navil’s Astro route metadata, translations, and content loading stay in the site adapter.
+
+
+## First-Party React Design System (`@elvan/navil-ui-web/react`)
+
+Import the centralized tokens and React primitives without external visual UI dependencies:
+
+```tsx
+import '@elvan/navil-ui-web/react.css';
+import {
+  ThemeProvider,
+  SidebarShell,
+  NavigationGroup,
+  NavigationItem,
+  Button,
+  Card,
+  Dialog,
+  NavilIcon,
+} from '@elvan/navil-ui-web/react';
+```
+
+### Development & Component Explorer
+
+```bash
+npm run typecheck       # TypeScript strict check
+npm test                # Vitest + React Testing Library suite
+npm run build           # Build React library + TypeScript declarations
+npm run explorer        # Launch standalone Component Explorer
+```

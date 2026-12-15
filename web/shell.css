@@ -1,11 +1,9 @@
-#route-skeleton:not([hidden]) {
-  display: block;
-  position: fixed;
-  inset: 0 0 0 var(--desktop-nav-offset, 0px);
-  padding: 96px calc(var(--desktop-gutter, 20px) + var(--desktop-card-inset, 20px)) 32px;
-  z-index: 900;
-  background: var(--bg-app);
-  pointer-events: auto;
+.reading-page-frame {
+  width: 100%;
+  max-width: 1200px;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: 10px 20px 100px;
 }
 
 :where(.navil-ui-card) {
@@ -25,29 +23,60 @@
     border-radius: var(--desktop-card-radius, 24px);
   }
 }
-.route-skeleton-lines { max-width: 72ch; }
-.route-skeleton-lines i {
+
+/* Used by the gallery while its interactive content loads. */
+.route-skeleton-layout {
+  --skeleton-fill: color-mix(in srgb, var(--text-main) 10%, var(--bg-app));
+  --skeleton-gap: clamp(12px, 1.5vw, 24px);
+}
+
+.route-skeleton-layout i {
   display: block;
   height: 14px;
-  margin-bottom: 18px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--text-main) 12%, var(--bg-app));
+  background: var(--skeleton-fill);
 }
-.route-skeleton-lines i:first-child { width: 55%; height: 32px; }
-.route-skeleton-lines i:nth-child(2) { width: 32%; margin-bottom: 36px; }
-.route-skeleton-lines i:nth-child(3) { height: 120px; border-radius: 20px; }
-.route-skeleton-lines i:last-child { width: 68%; }
+
+.route-skeleton-heading,
+.route-skeleton-card-copy {
+  display: grid;
+  gap: 10px;
+}
+
+.route-skeleton-heading { margin-block-end: var(--skeleton-gap); }
+.route-skeleton-heading i:first-child { width: min(40%, 240px); height: 30px; }
+.route-skeleton-heading i:last-child { width: min(28%, 165px); }
+
+.route-skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--skeleton-gap);
+}
+
+.route-skeleton-card {
+  overflow: hidden;
+  border-radius: var(--mobile-card-radius, 20px);
+  background: var(--bg-panel);
+}
+
+.route-skeleton-card .route-skeleton-media { height: auto; aspect-ratio: 1; border-radius: 0; }
+.route-skeleton-card-copy { padding: var(--mobile-card-inset, 20px); }
+.route-skeleton-card-copy i:first-child { width: 62%; height: 18px; }
+.route-skeleton-card-copy i:last-child { width: 42%; }
+
+@media (max-width: 768px) {
+  .route-skeleton-heading { display: none; }
+}
+
+@media (min-width: 769px) {
+  .route-skeleton-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .route-skeleton-lines { animation: route-pulse 1.1s ease-in-out infinite alternate; }
+  .route-skeleton-layout { animation: route-pulse 1.1s ease-in-out infinite alternate; }
   @keyframes route-pulse { to { opacity: .55; } }
 }
-@media (max-width: 768px) {
-  #route-skeleton:not([hidden]) {
-    inset: 0;
-    padding: calc(84px + env(safe-area-inset-top, 0px)) 18px 28px;
-    z-index: 980;
-  }
-}
+
 html,
 body,
 .app-shell {
@@ -55,8 +84,14 @@ body,
   overflow-x: clip;
 }
 .main-content {
+  position: relative;
   min-width: 0;
   max-width: 100%;
+}
+.main-content-body {
+  position: relative;
+  z-index: 2;
+  background: var(--bg-app);
 }
 ::view-transition,
 ::view-transition-group(*),
@@ -102,47 +137,64 @@ body,
   opacity: 1;
   transform: scale(1.08);
 }
-#app-main-content.is-tab-entering > .main-content-body {
-  animation: elvan-tab-body-in 210ms cubic-bezier(0.2, 0.9, 0.25, 1);
-}
-@keyframes elvan-tab-body-in {
-  from {
-    opacity: 0.68;
-    translate: 0 var(--tab-entry-y, 4px);
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   #app-shell {
-    --page-entry-x: 0px;
-    --page-entry-y: 16px;
+    --page-slide-duration: 280ms;
+    --page-slide-ease: cubic-bezier(.22, 1, .36, 1);
+    --page-entry-x: 16px;
+    --page-entry-y: 0px;
+  }
+
+  #app-shell.nav-pop {
+    --page-entry-x: -16px;
   }
 
   @media (max-width: 768px) {
-    #app-shell { --page-entry-y: 0px; }
-    #app-shell.nav-push { --page-entry-x: 24px; }
-    #app-shell.nav-pop { --page-entry-x: -24px; }
-
-    #app-main-content.is-tab-entering { --tab-entry-y: 0px; }
+    #app-shell {
+      --page-slide-duration: 280ms;
+      --page-entry-y: 0px;
+    }
+    #app-shell.nav-push { --page-entry-x: 34px; }
+    #app-shell.nav-pop { --page-entry-x: -34px; }
   }
 
   #app-shell:is(.nav-push, .nav-pop) > #app-main-content > .main-content-body {
-    animation: navil-page-enter 300ms cubic-bezier(.2, .8, .2, 1);
+    animation: navil-page-enter var(--page-slide-duration) var(--page-slide-ease);
   }
 
-  #app-shell:is(.nav-push, .nav-pop) > #app-main-content .page-view {
-    animation: none !important;
-    opacity: 1;
+  #app-shell.nav-fade > #app-main-content > .main-content-body {
+    animation: navil-page-fade 220ms var(--page-slide-ease);
+  }
+
+  #app-shell.nav-tab > #app-main-content > .main-content-body {
+    animation: navil-tab-rise 210ms var(--page-slide-ease);
+  }
+
+  #app-shell:is(.nav-initial, .nav-none) > #app-main-content > .main-content-body {
+    animation: none;
   }
 
   @keyframes navil-page-enter {
-    from { opacity: .55; translate: var(--page-entry-x) var(--page-entry-y); }
-    to { opacity: 1; translate: 0 0; }
+    from { opacity: .82; translate: var(--page-entry-x) var(--page-entry-y); }
+    to { opacity: 1; translate: none; }
   }
+
+  @keyframes navil-page-fade {
+    from { opacity: .88; translate: 0 6px; }
+    to { opacity: 1; translate: none; }
+  }
+
+  @keyframes navil-tab-rise {
+    from { opacity: .9; translate: 0 6px; }
+    to { opacity: 1; translate: none; }
+  }
+}
+
+/* On initial load or direct swap, render immediately without staggered element opacity delay. */
+#app-shell:is(.nav-initial, .nav-none) > #app-main-content .page-view,
+#app-shell:is(.nav-initial, .nav-none) > #app-main-content .animate-entry > * {
+  animation: none !important;
+  opacity: 1 !important;
 }
 
 .nav-badge {
@@ -231,7 +283,7 @@ html[data-theme='dark'] #app-shell,
   #app-main-content .ms-store-container {
     padding-inline: var(--desktop-content-start) var(--desktop-gutter) !important;
   }
-  #app-main-content #reading-article-root {
+  #app-main-content .main-content-body > .page-view.reading-page-frame {
     padding-inline: var(--desktop-card-inset) !important;
   }
   #app-shell .desktop-topbar-content-zone {
@@ -436,7 +488,7 @@ html[data-theme='dark'] #app-shell,
     box-shadow: none !important;
   }
 
-  #app-sidebar .sidebar-nav .nav-item:not(.active):not(.nav-preview):hover,
+  #app-sidebar .sidebar-nav .nav-item:not(.active, .nav-preview):is(:hover, [data-nav-pending]),
   #app-sidebar .settings-trigger:hover,
   #app-sidebar .settings-trigger.active-trigger {
     background: var(--floating-pill-hover) !important;
@@ -1102,8 +1154,8 @@ html[data-theme='dark'] #app-shell,
   }
 
   #app-sidebar.mobile-hidden-nav {
-    display: none !important;
-    visibility: hidden !important;
+    opacity: 0 !important;
+    transform: translateY(calc(100% + 28px)) scale(0.95) !important;
     pointer-events: none !important;
   }
 
@@ -1265,12 +1317,14 @@ html[data-theme='dark'] #app-shell,
   }
 
   #app-sidebar .nav-item[data-nav-key='home'],
-  #app-sidebar .nav-item[data-nav-key='about-mobile'] {
+  #app-sidebar .nav-item[data-nav-key='about-mobile'],
+  #app-sidebar .nav-item[data-nav-key='profile'] {
     --nav-tip-translate: 0px;
   }
 
   #app-sidebar .nav-item[data-nav-key='home']::after { left: 0; translate: 0 4px; }
-  #app-sidebar .nav-item[data-nav-key='about-mobile']::after { left: auto; right: 0; translate: 0 4px; }
+  #app-sidebar .nav-item[data-nav-key='about-mobile']::after,
+  #app-sidebar .nav-item[data-nav-key='profile']::after { left: auto; right: 0; translate: 0 4px; }
 
   #app-sidebar .nav-item[data-tip]:focus-visible:not(:active)::after {
     opacity: 1;
@@ -1365,10 +1419,6 @@ html[data-theme='dark'] #app-shell,
   #app-shell :is([data-mobile-menu-trigger], .mobile-back-btn, .mobile-controls-glass, .mobile-back-glass, .mobile-header-controls, #app-sidebar, .mobile-topbar-left) {
     transition: none !important;
     scale: none !important;
-  }
-
-  #app-main-content.is-tab-entering > .main-content-body {
-    animation: none !important;
   }
 
   #app-shell > .mobile-topbar > .brand {

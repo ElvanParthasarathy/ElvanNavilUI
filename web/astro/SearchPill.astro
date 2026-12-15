@@ -16,7 +16,7 @@ const { id, placeholder, searchLabel, closeLabel, placeholderKey, searchLabelKey
 <div class="writing-search-dock" {id} role="search" {hidden}>
   <label class="writing-search-pill">
     <Icon name="MagnifyingGlass" size={20} />
-    <input type="search" enterkeyhint="search" data-ui-placeholder={placeholderKey} {placeholder} data-ui-label={searchLabelKey} aria-label={searchLabel} />
+    <input type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocomplete="off" data-ui-placeholder={placeholderKey} {placeholder} data-ui-label={searchLabelKey} aria-label={searchLabel} />
   </label>
   <button type="button" data-ui-label={closeLabelKey} aria-label={closeLabel}>
     <Icon name="X" size={20} />

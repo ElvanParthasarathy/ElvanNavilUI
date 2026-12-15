@@ -1,27 +1,81 @@
 {
   "name": "@elvan/navil-ui-web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "types": "./navil-ui.d.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "explorer": "vite --config vite.explorer.config.ts",
+    "explorer:build": "vite build --config vite.explorer.config.ts"
+  },
   "exports": {
     ".": {
       "types": "./navil-ui.d.ts",
       "default": "./navil-ui.js"
     },
     "./styles.css": "./navil-ui.css",
+    "./tokens.css": "./styles/tokens.css",
+    "./react": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react.css": "./dist/navil-ui-react.css",
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "default": "./dist/icons/index.js"
+    },
+    "./bottom-sheet": {
+      "types": "./dist/utils/bottomSheet.d.ts",
+      "default": "./dist/utils/bottomSheet.js"
+    },
     "./astro": "./astro/index.ts"
   },
   "files": [
     "*.js",
     "*.d.ts",
     "*.css",
+    "styles/*.css",
+    "dist/*",
+    "dist/**/*",
     "astro/*",
     "README.md",
     "example.html",
     "material-symbols-license.txt",
     "../NOTICE"
   ],
-  "description": "Browser-native frosted-glass shell, sliding pill navigation, cards, and layout primitives for Elvan web apps (HTML, React, and Astro).",
+  "peerDependencies": {
+    "astro": ">=5",
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.1.1"
+  },
+  "description": "Elvan UI — Independent first-party design system, tokens, React components, browser-native shell, and Astro primitives for Elvan web applications.",
   "license": "Apache-2.0",
   "author": {
     "name": "Elvan Parthasarathy",
@@ -38,12 +92,13 @@
     "url": "https://github.com/ElvanParthasarathy/ElvanNavilUI/issues"
   },
   "keywords": [
-    "elvan-navil",
+    "elvan-ui",
     "design-system",
     "ui",
     "web",
     "astro",
     "react",
-    "frosted-glass"
+    "tokens",
+    "accessibility"
   ]
 }
