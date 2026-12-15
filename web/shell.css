@@ -141,7 +141,8 @@ body,
    The route stage is keyed by ElvanShell. Animate the actual content rather than
    the stage wrapper so lazy route content can enter when it mounts. */
 #app-shell > #app-main-content > .main-content-body {
-  animation: none;
+  /* Also neutralize route-stage motion in older vendored UI builds. */
+  animation: none !important;
 }
 
 #app-shell > #app-main-content > .main-content-body :is(.page-view, .store-app-grid) {
