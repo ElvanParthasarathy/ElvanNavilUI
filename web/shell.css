@@ -137,55 +137,28 @@ body,
   opacity: 1;
   transform: scale(1.08);
 }
+/* Restore the pre-Astro directional page entry on mobile and desktop.
+   Main tab changes and initial renders remain immediate, as in the React SPA. */
 @media (prefers-reduced-motion: no-preference) {
   #app-shell {
-    --page-slide-duration: 280ms;
-    --page-slide-ease: cubic-bezier(.22, 1, .36, 1);
-    --page-entry-x: 16px;
+    --page-slide-duration: 400ms;
+    --page-slide-ease: cubic-bezier(.2, .8, .2, 1);
+    --page-entry-x: 40px;
     --page-entry-y: 0px;
   }
 
-  #app-shell.nav-pop {
-    --page-entry-x: -16px;
-  }
+  #app-shell.nav-pop { --page-entry-x: -40px; }
 
-  @media (max-width: 768px) {
-    #app-shell {
-      --page-slide-duration: 280ms;
-      --page-entry-y: 0px;
-    }
-    #app-shell.nav-push { --page-entry-x: 34px; }
-    #app-shell.nav-pop { --page-entry-x: -34px; }
-  }
-
-  #app-shell:is(.nav-push, .nav-pop) > #app-main-content > .main-content-body {
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade) > #app-main-content > .main-content-body {
     animation: navil-page-enter var(--page-slide-duration) var(--page-slide-ease);
   }
 
-  #app-shell.nav-fade > #app-main-content > .main-content-body {
-    animation: navil-page-fade 220ms var(--page-slide-ease);
-  }
-
-  #app-shell.nav-tab > #app-main-content > .main-content-body {
-    animation: navil-tab-rise 210ms var(--page-slide-ease);
-  }
-
-  #app-shell:is(.nav-initial, .nav-none) > #app-main-content > .main-content-body {
+  #app-shell:is(.nav-initial, .nav-none, .nav-tab) > #app-main-content > .main-content-body {
     animation: none;
   }
 
   @keyframes navil-page-enter {
-    from { opacity: .82; translate: var(--page-entry-x) var(--page-entry-y); }
-    to { opacity: 1; translate: none; }
-  }
-
-  @keyframes navil-page-fade {
-    from { opacity: .88; translate: 0 6px; }
-    to { opacity: 1; translate: none; }
-  }
-
-  @keyframes navil-tab-rise {
-    from { opacity: .9; translate: 0 6px; }
+    from { opacity: .45; translate: var(--page-entry-x) 0; }
     to { opacity: 1; translate: none; }
   }
 }
