@@ -27,3 +27,12 @@ This repository is the authoritative single source of truth for Elvan Parthasara
   - `npm test`
   - `npm run build`
   - `npm run explorer:build`
+
+## Main-Only Development Workflow
+- Use `main` as the sole active development branch for this repository. Before work, inspect local changes, fetch `origin/main`, and synchronize safely. Preserve uncommitted and unpushed user work, local environment files, and credentials.
+- Commit and push approved, verified changes directly to `origin/main`. Do not create new feature, fix, or refinement branches unless explicitly requested. Never force-push or merge obsolete code over newer approved implementations.
+- Historical commits remain valid reference points even when old branches are no longer used. Do not delete any branch containing unique work without preserving that work or obtaining explicit approval. Normal Vercel deployments triggered by approved main pushes are expected; do not separately trigger unauthorized deployments.
+
+## Deferred Final Brand Migration
+- The final umbrella brand is undecided. Do not rename the Compose module, Kotlin namespaces, Maven coordinates, npm package identifiers, exported symbols, CSS compatibility identifiers, or consumer imports solely for branding until the final name is approved.
+- Once approved, coordinate the naming change across the UI library and dependent applications, rebuild and republish the Compose and web packages, update dependency references, and verify all consumer builds. Until then preserve working identifiers and use the current approved public branding.
