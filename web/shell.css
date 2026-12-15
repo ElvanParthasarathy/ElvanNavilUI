@@ -139,10 +139,14 @@ body,
 }
 @media (prefers-reduced-motion: no-preference) {
   #app-shell {
-    --page-slide-duration: 320ms;
+    --page-slide-duration: 280ms;
     --page-slide-ease: cubic-bezier(.22, 1, .36, 1);
-    --page-entry-x: 0px;
-    --page-entry-y: 12px;
+    --page-entry-x: 16px;
+    --page-entry-y: 0px;
+  }
+
+  #app-shell.nav-pop {
+    --page-entry-x: -16px;
   }
 
   @media (max-width: 768px) {
@@ -162,31 +166,33 @@ body,
     animation: navil-page-fade 220ms var(--page-slide-ease);
   }
 
-  @media (min-width: 769px) {
-    #app-shell.nav-tab > #app-main-content > .main-content-body {
-      animation: navil-tab-rise 260ms var(--page-slide-ease);
-    }
+  #app-shell.nav-tab > #app-main-content > .main-content-body {
+    animation: navil-tab-rise 210ms var(--page-slide-ease);
+  }
+
+  #app-shell:is(.nav-initial, .nav-none) > #app-main-content > .main-content-body {
+    animation: none;
   }
 
   @keyframes navil-page-enter {
-    from { opacity: .92; translate: var(--page-entry-x) var(--page-entry-y); }
-    to { opacity: 1; translate: 0 0; }
+    from { opacity: .82; translate: var(--page-entry-x) var(--page-entry-y); }
+    to { opacity: 1; translate: none; }
   }
 
   @keyframes navil-page-fade {
-    from { opacity: .9; translate: 0 6px; }
-    to { opacity: 1; translate: 0 0; }
+    from { opacity: .88; translate: 0 6px; }
+    to { opacity: 1; translate: none; }
   }
 
   @keyframes navil-tab-rise {
-    from { opacity: .92; translate: 0 8px; }
-    to { opacity: 1; translate: 0 0; }
+    from { opacity: .9; translate: 0 6px; }
+    to { opacity: 1; translate: none; }
   }
 }
 
-/* The shell handles route motion, so entry effects only play on a direct load. */
-#app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab, .nav-none) > #app-main-content .page-view,
-#app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab, .nav-none) > #app-main-content .animate-entry > * {
+/* On initial load or direct swap, render immediately without staggered element opacity delay. */
+#app-shell:is(.nav-initial, .nav-none) > #app-main-content .page-view,
+#app-shell:is(.nav-initial, .nav-none) > #app-main-content .animate-entry > * {
   animation: none !important;
   opacity: 1 !important;
 }

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jekel BMS Inspired Desktop Workspace Sidebar (`>= 769px`)
+   Non-Floating Flush Desktop Workspace Sidebar (`>= 769px`, Jekel BMS style)
    Preserves mobile floating dock (`<= 768px`) separately via `.mobile-floating-nav`.
    ========================================================================== */
 
@@ -18,11 +18,11 @@
 
 @media (min-width: 769px) {
   #app-shell {
-    --rail: 204px;
-    --bar: 64px;
+    --rail: 236px;
+    --bar: 68px;
     --edge: clamp(20px, 2.25vw, 36px);
-    --ui-soft: color-mix(in srgb, var(--text-main) 5%, transparent);
-    --ui-border: color-mix(in srgb, var(--text-main) 8%, transparent);
+    --ui-soft: color-mix(in srgb, var(--text-main) 5.5%, transparent);
+    --ui-border: color-mix(in srgb, var(--text-main) 9%, transparent);
     --desktop-rail-inset: 0px;
     --desktop-rail-width: var(--rail);
     --desktop-nav-offset: var(--rail);
@@ -33,7 +33,7 @@
     display: none !important;
   }
 
-  /* Render Jekel-style fixed left workspace column cleanly flush with surface */
+  /* Non-Floating Flush Desktop Workspace Sidebar */
   #app-desktop-sidebar.workspace-nav {
     position: fixed;
     inset: 0 auto 0 0;
@@ -49,10 +49,12 @@
   }
 
   .workspace-brand-row {
-    height: var(--bar);
-    padding: 0 12px;
+    min-height: var(--bar);
+    padding: 12px 12px 6px;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
     flex: none;
   }
 
@@ -60,13 +62,14 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 44px;
-    padding: 4px 10px;
+    padding: 4px 8px;
     border-radius: 999px;
     color: var(--text-main);
     text-decoration: none;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: -0.02em;
     transition: background-color 160ms ease;
@@ -96,11 +99,14 @@
     display: block;
   }
 
+  /* Never truncate the creator identity with ugly ellipsis */
   .workspace-brand-title {
+    flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.22;
   }
 
   .workspace-nav-scroll {
@@ -108,11 +114,16 @@
     min-height: 0;
     overflow-y: auto;
     overflow-x: visible;
-    padding: 4px 12px max(22px, env(safe-area-inset-bottom, 0px));
+    padding: 4px 10px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 20px;
+    gap: 16px;
+    scrollbar-width: none;
+  }
+
+  .workspace-nav-scroll::-webkit-scrollbar {
+    display: none;
   }
 
   .workspace-nav .short-name {
@@ -127,7 +138,7 @@
   }
 
   .workspace-links {
-    --item-size: 44px;
+    --item-size: 42px;
     padding: 2px 0;
     grid-auto-rows: var(--item-size);
   }
@@ -141,8 +152,8 @@
     align-items: center;
     justify-content: flex-start;
     gap: 12px;
-    padding: 0 14px;
-    min-height: 44px;
+    padding: 0 12px;
+    min-height: 42px;
     color: var(--text-muted);
     font-family: inherit;
     font-size: 14px;
@@ -203,7 +214,8 @@
     outline-offset: 2px;
   }
 
-  .workspace-nav .full-name,
+  .workspace-links .full-name,
+  .workspace-tools .full-name,
   .workspace-nav .short-name {
     min-width: 0;
     overflow: hidden;
@@ -239,7 +251,7 @@
   }
 
   .workspace-nav .workspace-appearance-slot {
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
   .workspace-nav .appearance-preferences > span {
@@ -257,11 +269,11 @@
   }
 
   .workspace-nav .preference-pill > button {
-    min-block-size: 38px;
+    min-block-size: 36px;
     padding: 4px;
   }
 
-  /* Align Main Content & Desktop Topbar with the new Jekel left sidebar */
+  /* Align Main Content & Desktop Topbar with floating sidebar geometry */
   #app-shell > .main-content {
     margin-left: var(--desktop-nav-offset) !important;
     width: calc(100% - var(--desktop-nav-offset)) !important;
@@ -303,7 +315,7 @@
 
   .workspace-brand-row {
     justify-content: center;
-    padding: 0 8px;
+    padding: 8px 6px 4px;
   }
 
   .workspace-brand-link {
@@ -326,11 +338,11 @@
   }
 
   .workspace-nav-scroll {
-    padding: 4px 8px 18px;
+    padding: 4px 8px 12px;
   }
 
   .workspace-links {
-    --item-size: 54px;
+    --item-size: 52px;
     gap: 3px;
   }
 
@@ -338,14 +350,14 @@
   .workspace-nav .sidebar-tool-btn {
     flex-direction: column;
     justify-content: center;
-    min-height: 48px;
+    min-height: 46px;
     padding: 6px 4px;
     gap: 3px;
     border-radius: 20px;
   }
 
   .workspace-nav .preference-pill > button {
-    min-block-size: 34px;
+    min-block-size: 32px;
     padding: 0;
   }
 
@@ -361,19 +373,25 @@
     --bar: 56px;
   }
 
+  .workspace-brand-row {
+    min-height: 48px;
+    padding-top: 6px;
+    padding-bottom: 2px;
+  }
+
   .workspace-nav-scroll {
     gap: 10px;
-    padding-bottom: 14px;
+    padding-bottom: 10px;
   }
 
   .workspace-links {
-    --item-size: 40px;
+    --item-size: 38px;
     gap: 2px;
   }
 
   .workspace-nav a:not(.workspace-brand-link),
   .workspace-nav .sidebar-tool-btn {
-    min-height: 38px;
+    min-height: 36px;
   }
 
   .workspace-nav .workspace-appearance-slot {

@@ -29,17 +29,16 @@ export interface DesktopWorkspaceSidebarProps {
 }
 
 /**
- * Desktop left workspace navigation adapted from the Jekel BMS sidebar architecture.
- * Supports expanded left column (`>= 1220px`) and compact icon+short-name rail (`769px–1219px`),
- * bottom secondary tools (secondary destinations, language popup trigger, inline Appearance pill),
- * and Jekel press-wave ripples on interactive navigation items and tool buttons.
+ * Floating frosted-glass desktop workspace sidebar (`>= 769px`) inspired by Jekel BMS.
+ * Displays the unclipped creator identity, collapsible full/compact rail modes, single active indicator,
+ * bottom secondary tools, popup language switcher, inline Appearance pill, and press-wave ripples.
  */
 export function DesktopWorkspaceSidebar({
   cleanPath,
   navigationAriaLabel,
   brandName,
   brandAvatarSrc,
-  brandAvatarAlt = 'Elvan',
+  brandAvatarAlt = 'Elvan Parthasarathy',
   navItems,
   secondaryLinks = [],
   languageTriggerLabel,

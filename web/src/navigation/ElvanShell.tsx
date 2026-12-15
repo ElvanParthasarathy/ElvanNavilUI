@@ -66,6 +66,8 @@ export interface ElvanShellProps {
   rootPaths?: ReadonlyArray<string>;
   navItems: ReadonlyArray<ElvanShellNavItem>;
   desktopSecondaryLinks?: ReadonlyArray<DesktopSecondaryNavItem>;
+  sidebarCollapseLabel?: string;
+  sidebarExpandLabel?: string;
   mobileNavigation?: boolean;
   backHref?: string;
   backAriaLabel?: string;
@@ -116,10 +118,15 @@ function getPathDepth(path: string, rootPaths: ReadonlyArray<string>): number {
   const p = normPath(path);
   if (p === '/') return 0;
   if (rootPaths.map(normPath).includes(p)) return 1;
-  const hubs = ['/writings', '/arts', '/portfolio', '/settings', '/projects', '/resume'];
+  const hubs = ['/writings', '/arts', '/products', '/projects', '/downloads', '/portfolio', '/settings', '/resume'];
   if (hubs.includes(p)) return 2;
   if (p.startsWith('/writings/stories/series/')) return 4;
   const segments = p.split('/').filter(Boolean);
+  if (segments[0] === 'products') {
+    if (segments.length === 2) return 2;
+    if (segments[2] === 'versions' && segments.length === 3) return 3;
+    return 4;
+  }
   if (segments.length === 2 && (segments[0] === 'writings' || segments[0] === 'arts')) return 3;
   if (segments.length >= 3 && (segments[0] === 'writings' || segments[0] === 'arts')) return 5;
   return segments.length + 1;
@@ -162,7 +169,7 @@ function defaultRenderLink({
 export function ElvanShell({
   pathname,
   navigationType = 'PUSH',
-  rootPaths = ['/', '/writings', '/arts', '/tools', '/downloads', '/projects', '/about'],
+  rootPaths = ['/', '/products', '/writings', '/arts', '/tools', '/about'],
   navItems,
   desktopSecondaryLinks,
   mobileNavigation = true,
@@ -214,7 +221,9 @@ export function ElvanShell({
 
   const prevPathRef = useRef<string>(normPath(pathname));
   const pendingMotionHintRef = useRef<NavMotionClass | null>(null);
+  const routeStageSeqRef = useRef(0);
   const [motionClass, setMotionClass] = useState<NavMotionClass>('nav-initial');
+  const [routeStageKey, setRouteStageKey] = useState(0);
   const [mobileMenuPanel, setMobileMenuPanel] = useState<'language' | 'appearance' | null>(null);
   const [mobileMenuPhase, setMobileMenuPhase] = useState<'closed' | 'entering' | 'open' | 'closing'>('closed');
 
@@ -225,16 +234,13 @@ export function ElvanShell({
     const to = cleanPath;
     if (from === to) return;
     prevPathRef.current = to;
+    routeStageSeqRef.current += 1;
+    setRouteStageKey(routeStageSeqRef.current);
 
     const hint = pendingMotionHintRef.current;
     pendingMotionHintRef.current = null;
     if (hint) {
       setMotionClass(hint);
-      return;
-    }
-
-    if (navigationType === 'POP') {
-      setMotionClass('nav-pop');
       return;
     }
 
@@ -246,6 +252,11 @@ export function ElvanShell({
 
     if (fromIsRoot && toIsRoot) {
       setMotionClass('nav-tab');
+      return;
+    }
+
+    if (navigationType === 'POP') {
+      setMotionClass('nav-pop');
       return;
     }
 
@@ -423,7 +434,7 @@ export function ElvanShell({
           </div>
         </header>
 
-        {/* Jekel BMS Inspired Desktop Workspace Sidebar (`>= 769px`) */}
+        {/* Jekel BMS Inspired Floating Desktop Workspace Sidebar (`>= 769px`) */}
         <DesktopWorkspaceSidebar
           cleanPath={cleanPath}
           navigationAriaLabel={navigationAriaLabel}
@@ -618,7 +629,9 @@ export function ElvanShell({
           className={`main-content ${!mobileNavigation ? 'no-bottom-nav mobile-full-width' : ''}`.trim()}
           style={{ flexGrow: 1, minHeight: '100vh' }}
         >
-          <div className="main-content-body">{children}</div>
+          <div key={routeStageKey} className="main-content-body">
+            {children}
+          </div>
           {footer}
         </main>
       </div>
