@@ -398,3 +398,29 @@
     margin-top: 2px;
   }
 }
+
+/* Compact rail: keep the icon and readable label inside each row, even in
+   a short desktop window. Scroll the rail instead of shrinking its contents. */
+@media (min-width: 769px) and (max-width: 1219px) {
+  #app-desktop-sidebar.workspace-nav .workspace-links,
+  #app-desktop-sidebar.workspace-nav .workspace-tools {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(52px, auto);
+  }
+
+  #app-desktop-sidebar.workspace-nav :is(.workspace-links a, .workspace-tools a, .sidebar-tool-btn) {
+    min-height: 52px;
+    padding: 5px 4px;
+    gap: 3px;
+  }
+
+  #app-desktop-sidebar.workspace-nav .short-name {
+    flex: 0 0 auto;
+    max-width: 100%;
+    line-height: 1.3;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+}
