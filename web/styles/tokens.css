@@ -1,0 +1,202 @@
+/* ==========================================================================
+   Elvan Navil UI — Centralized Design Tokens
+   Aligned semantically with Compose Multiplatform ShellColors.kt & Dimens.kt.
+   Supports light, dark, and auto (prefers-color-scheme) themes.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --elvan-font-sans: "ElvanSans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --elvan-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --navil-font: var(--elvan-font-sans);
+
+  --elvan-fw-regular: 400;
+  --elvan-fw-medium: 500;
+  --elvan-fw-semibold: 600;
+  --elvan-fw-bold: 700;
+  --elvan-fw-extrabold: 800;
+
+  --elvan-text-display: clamp(2rem, 3.6vw, 2.75rem);
+  --elvan-text-h1: clamp(1.6rem, 2.6vw, 2.15rem);
+  --elvan-text-h2: clamp(1.25rem, 1.8vw, 1.55rem);
+  --elvan-text-h3: 1.125rem;
+  --elvan-text-body-lg: 1.0625rem;
+  --elvan-text-body: 0.96875rem;
+  --elvan-text-sm: 0.875rem;
+  --elvan-text-xs: 0.75rem;
+
+  --elvan-lh-tight: 1.2;
+  --elvan-lh-base: 1.55;
+  --elvan-lh-reading: 1.75;
+  --elvan-lh-tamil: 1.65;
+  --tamil-line-height: var(--elvan-lh-tamil);
+
+  --elvan-ls-tight: -0.02em;
+  --elvan-ls-normal: 0em;
+  --elvan-ls-wide: 0.04em;
+
+  /* Spacing Scale (4px / 8px base rhythm) */
+  --elvan-space-0: 0px;
+  --elvan-space-1: 4px;
+  --elvan-space-2: 8px;
+  --elvan-space-3: 12px;
+  --elvan-space-4: 16px;
+  --elvan-space-5: 20px;
+  --elvan-space-6: 24px;
+  --elvan-space-8: 32px;
+  --elvan-space-10: 40px;
+  --elvan-space-12: 48px;
+  --elvan-space-16: 64px;
+
+  /* Layout Tokens */
+  --elvan-sidebar-width: 264px;
+  --elvan-sidebar-collapsed-width: 72px;
+  --elvan-topbar-height: 60px;
+  --elvan-gutter: clamp(16px, 2.5vw, 32px);
+  --elvan-content-max: 1120px;
+  --elvan-reading-max: 720px;
+  --elvan-control-sm: 34px;
+  --elvan-control-md: 42px;
+  --elvan-control-lg: 48px;
+  --elvan-touch-min: 44px;
+
+  /* Shape Tokens */
+  --elvan-radius-xs: 6px;
+  --elvan-radius-sm: 10px;
+  --elvan-radius-md: 14px;
+  --elvan-radius-lg: 20px;
+  --elvan-radius-xl: 24px;
+  --elvan-radius-sheet: 28px;
+  --elvan-radius-pill: 9999px;
+  --elvan-border-width: 1px;
+
+  /* Motion Tokens */
+  --elvan-duration-fast: 140ms;
+  --elvan-duration-base: 220ms;
+  --elvan-duration-slow: 320ms;
+  --elvan-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --elvan-ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+  --elvan-ease-exit: cubic-bezier(0.35, 0, 0.75, 0.15);
+
+  /* Z-Index Scale */
+  --elvan-z-base: 1;
+  --elvan-z-sticky: 20;
+  --elvan-z-sidebar: 40;
+  --elvan-z-header: 50;
+  --elvan-z-backdrop: 90;
+  --elvan-z-drawer: 100;
+  --elvan-z-popover: 120;
+  --elvan-z-tooltip: 140;
+  --elvan-z-toast: 160;
+
+  /* Light Theme Colors (default) */
+  --elvan-bg-app: #f5f5f7;
+  --elvan-bg-surface: #ffffff;
+  --elvan-bg-elevated: #ffffff;
+  --elvan-bg-subtle: #ededf0;
+  --elvan-bg-glass: rgb(255 255 255 / 78%);
+  --elvan-bg-glass-strong: rgb(255 255 255 / 92%);
+
+  --elvan-text-primary: #1d1d1f;
+  --elvan-text-secondary: rgba(29, 29, 31, 0.72);
+  --elvan-text-muted: #52525b;
+  --elvan-text-tertiary: rgba(29, 29, 31, 0.5);
+
+  --elvan-accent: #1d1d1f;
+  --elvan-accent-contrast: #ffffff;
+  --elvan-link: #0072de;
+  --elvan-link-hover: #005bb5;
+
+  --elvan-hover: rgba(0, 0, 0, 0.05);
+  --elvan-active: rgba(0, 0, 0, 0.09);
+  --elvan-border: rgba(0, 0, 0, 0.1);
+  --elvan-border-strong: rgba(0, 0, 0, 0.18);
+  --elvan-divider: rgba(0, 0, 0, 0.06);
+  --elvan-focus-ring: #0072de;
+
+  --elvan-success: #2e7d32;
+  --elvan-success-soft: rgba(46, 125, 50, 0.12);
+  --elvan-warning: #b45309;
+  --elvan-warning-soft: rgba(180, 83, 9, 0.12);
+  --elvan-error: #ba1a1a;
+  --elvan-error-soft: rgba(186, 26, 26, 0.12);
+  --elvan-info: #0072de;
+  --elvan-info-soft: rgba(0, 114, 222, 0.12);
+
+  /* Elevation & Glass */
+  --elvan-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--elvan-divider);
+  --elvan-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--elvan-border);
+  --elvan-shadow-lg: 0 14px 38px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--elvan-border);
+  --elvan-glass-blur: blur(24px) saturate(150%);
+
+  /* Legacy alias tokens for seamless compatibility with existing stylesheets */
+  --bg-app: var(--elvan-bg-app);
+  --bg-panel: var(--elvan-bg-surface);
+  --bg-card: var(--elvan-bg-surface);
+  --text-main: var(--elvan-text-primary);
+  --text-muted: var(--elvan-text-muted);
+  --accent-color: var(--elvan-accent);
+  --accent-text: var(--elvan-accent-contrast);
+  --link-color: var(--elvan-link);
+  --nav-hover: var(--elvan-hover);
+  --border-color: var(--elvan-border);
+  --border-light: var(--elvan-divider);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --elvan-bg-app: #000000;
+  --elvan-bg-surface: #111111;
+  --elvan-bg-elevated: #1a1a1d;
+  --elvan-bg-subtle: #1c1c1f;
+  --elvan-bg-glass: rgb(22 22 26 / 74%);
+  --elvan-bg-glass-strong: rgb(24 24 28 / 92%);
+
+  --elvan-text-primary: #ffffff;
+  --elvan-text-secondary: rgba(255, 255, 255, 0.72);
+  --elvan-text-muted: #a1a1aa;
+  --elvan-text-tertiary: rgba(255, 255, 255, 0.5);
+
+  --elvan-accent: #ffffff;
+  --elvan-accent-contrast: #111111;
+  --elvan-link: #5c9dff;
+  --elvan-link-hover: #8cc8ff;
+
+  --elvan-hover: rgba(255, 255, 255, 0.08);
+  --elvan-active: rgba(255, 255, 255, 0.14);
+  --elvan-border: rgba(255, 255, 255, 0.12);
+  --elvan-border-strong: rgba(255, 255, 255, 0.22);
+  --elvan-divider: rgba(255, 255, 255, 0.08);
+  --elvan-focus-ring: #5c9dff;
+
+  --elvan-success: #4caf50;
+  --elvan-success-soft: rgba(76, 175, 80, 0.16);
+  --elvan-warning: #f4b94f;
+  --elvan-warning-soft: rgba(244, 185, 79, 0.16);
+  --elvan-error: #ffb4ab;
+  --elvan-error-soft: rgba(255, 180, 171, 0.16);
+  --elvan-info: #5c9dff;
+  --elvan-info-soft: rgba(92, 157, 255, 0.16);
+
+  --elvan-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--elvan-divider);
+  --elvan-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--elvan-border);
+  --elvan-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--elvan-border-strong);
+
+  color-scheme: dark;
+}
+
+/* Indic / Tamil script typography safeguards */
+:lang(ta):not(:lang(ta-Latn)),
+:lang(ml) {
+  letter-spacing: normal !important;
+  line-height: var(--elvan-lh-tamil);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --elvan-duration-fast: 0ms;
+    --elvan-duration-base: 0ms;
+    --elvan-duration-slow: 0ms;
+  }
+}

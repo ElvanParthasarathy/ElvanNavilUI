@@ -42,7 +42,7 @@
     var n = normPath(p);
     if (n === '/') return 0;
     if (isBottomTab(n)) return 1;
-    var hub = ['/writings', '/arts', '/teaching', '/portfolio', '/settings'];
+    var hub = ['/writings', '/arts', '/portfolio', '/settings'];
     if (hub.indexOf(n) !== -1) return 2;
     var segs = n.split('/').filter(Boolean);
     if (n.indexOf('/writings') !== -1 || n.indexOf('/arts') !== -1) {
@@ -59,7 +59,7 @@
     var f = normPath(fromPath);
     var t = normPath(toPath);
     if (f === t) return 'nav-none';
-    if (isBottomTab(f) && isBottomTab(t)) return 'nav-none';
+    if (isBottomTab(f) && isBottomTab(t)) return 'nav-tab';
     if (directionHint === 'back') return 'nav-pop';
     var dTo = getPathDepth(t);
     var dFrom = getPathDepth(f);
@@ -72,11 +72,44 @@
     try { return localStorage.getItem('theme') || 'auto'; } catch (e) { return 'auto'; }
   }
 
+  var clearPendingTab = null;
+
+  document.addEventListener('astro:before-preparation', function (event) {
+    clearPendingTab?.();
+    var link = event.sourceElement?.closest('#app-sidebar a[data-nav-key]');
+    if (!link || link.classList.contains('active') || event.defaultPrevented) return;
+
+    function clear(restore) {
+      link.removeAttribute('data-nav-pending');
+      event.signal.removeEventListener('abort', rollback);
+      if (clearPendingTab === clear) clearPendingTab = null;
+      if (restore) link.dispatchEvent(new Event('elvan:nav-cancel', { bubbles: true }));
+    }
+
+    function rollback() {
+      clear(true);
+    }
+
+    clearPendingTab = clear;
+    link.setAttribute('data-nav-pending', '');
+    event.signal.addEventListener('abort', rollback, { once: true });
+    var load = event.loader;
+    event.loader = async function () {
+      try {
+        await load();
+      } catch (error) {
+        rollback();
+        throw error;
+      } finally {
+        if (event.defaultPrevented) rollback();
+      }
+    };
+  });
+
   function syncActiveNavItems(pathname, rootDoc) {
     var doc = rootDoc || document;
     var p = normPath(pathname);
     var isMain = MAIN_LEVEL_PATHS.indexOf(p) !== -1;
-
     var sidebar = doc.getElementById('app-sidebar');
     if (sidebar) sidebar.classList.toggle('mobile-hidden-nav', !isMain);
     var main = doc.getElementById('app-main-content');
@@ -84,17 +117,18 @@
       main.classList.toggle('no-bottom-nav', !isMain);
       main.classList.toggle('mobile-full-width', !isMain);
     }
+    if (!sidebar) return;
 
-    doc.querySelectorAll('#app-sidebar [data-nav-key]').forEach(function (link) {
+    sidebar.querySelectorAll('[data-nav-key]').forEach(function (link) {
       var active = matchesNavLink(link, p);
-      link.classList.remove('nav-preview');
-      link.classList.toggle('active', active);
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
+      link.classList.remove('nav-preview');
+      link.classList.toggle('active', active);
       var badge = link.querySelector('.nav-badge');
       if (badge) badge.classList.toggle('is-active-badge', active);
     });
-    if (sidebar) sidebar.dispatchEvent(new CustomEvent('elvan:nav-change', { detail: p }));
+    sidebar.dispatchEvent(new CustomEvent('elvan:nav-change', { detail: p }));
   }
 
   function applyTheme(next, rootDoc) {
@@ -133,9 +167,7 @@
     var bypassDeferredNav = false;
     var suppressNativeClickLink = null;
     var suppressNativeClickUntil = 0;
-    var activePath = normPath(window.location.pathname);
-    var intendedPath = '';
-    var intendedUntil = 0;
+    var lastSelected = null;
 
     function pulseTravel() {
       if (travelTimer) clearTimeout(travelTimer);
@@ -152,8 +184,6 @@
         travelTimer = 0;
       }
       pendingLink = null;
-      intendedPath = '';
-      intendedUntil = 0;
       delete track.dataset.traveling;
       links.forEach(function (el) { el.classList.remove('nav-preview'); });
     }
@@ -161,8 +191,6 @@
     function commitVisualTab(link, dragClientX) {
       if (!link) return;
       pendingLink = link;
-      intendedPath = normPath(link.getAttribute('href') || '/');
-      intendedUntil = performance.now() + 800;
       links.forEach(function (el) { el.classList.toggle('nav-preview', el === link); });
       positionPill(link, dragClientX);
     }
@@ -171,10 +199,8 @@
       if (!link) return;
       var href = link.getAttribute('href') || '/';
       var destPath = normPath(href);
-      commitVisualTab(link);
-      pulseTravel();
-
       if (destPath === normPath(window.location.pathname)) {
+        cancelPendingNav();
         if (suppressSourceLink) {
           suppressNativeClickLink = suppressSourceLink;
           suppressNativeClickUntil = performance.now() + 260;
@@ -194,8 +220,6 @@
       link.click();
     }
 
-
-    sidebar.addEventListener('elvan:nav-cancel', cancelPendingNav);
 
     links.forEach(function (link) {
       var label = link.querySelector('.label');
@@ -294,12 +318,14 @@
         return;
       }
       var directAnchor = event.target && event.target.closest ? event.target.closest('a[data-nav-key]') : null;
-      var isPrimaryDirectMouse = event.pointerType === 'mouse' && event.isPrimary && !activeGesture.dragging && directAnchor === target;
-      if (!isPrimaryDirectMouse) {
-        triggerImmediateNav(target, activeGesture.downLink || target);
-      } else {
-        pulseTravel();
+      if (event.pointerType === 'mouse' && !activeGesture.dragging && activeGesture.downLink !== directAnchor) {
+        cancelPendingNav();
+        syncPill();
+        return;
       }
+      if (activeGesture.dragging) commitVisualTab(target);
+      var isPrimaryDirectMouse = event.pointerType === 'mouse' && event.isPrimary && !activeGesture.dragging && directAnchor === target;
+      if (!isPrimaryDirectMouse) triggerImmediateNav(target, activeGesture.downLink || target);
     }
 
     track.addEventListener('pointerdown', function (event) {
@@ -318,9 +344,12 @@
         dragging: false,
       };
       track.dataset.pressing = 'true';
-      if (normPath(link.getAttribute('href') || '/') !== normPath(window.location.pathname)) {
+      if (!link.classList.contains('active')) {
         commitVisualTab(link);
         pulseTravel();
+      } else if (pendingLink) {
+        cancelPendingNav();
+        positionPill(link);
       }
     });
     track.addEventListener('pointermove', function (event) {
@@ -368,8 +397,6 @@
       if (!link) return;
       var href = link.getAttribute('href') || '/';
       var destPath = normPath(href);
-      commitVisualTab(link);
-      pulseTravel();
       if (destPath === normPath(window.location.pathname)) {
         event.preventDefault();
         event.stopPropagation();
@@ -380,17 +407,16 @@
       }
     }, true);
 
-    sidebar.addEventListener('elvan:nav-change', function (event) {
-      var incomingPath = event.detail;
-      activePath = incomingPath;
-      if (intendedPath && incomingPath !== intendedPath && performance.now() < intendedUntil) {
-        return;
-      }
-      if (incomingPath === intendedPath) {
-        intendedPath = '';
-        intendedUntil = 0;
-      }
+    sidebar.addEventListener('elvan:nav-cancel', function (event) {
+      if (pendingLink !== event.target || gesture) return;
+      cancelPendingNav();
+      syncPill();
+    });
+    sidebar.addEventListener('elvan:nav-change', function () {
+      var selected = visibleLinks().find(function (link) { return link.classList.contains('active'); });
+      if (lastSelected && selected && lastSelected !== selected && pendingLink !== selected) pulseTravel();
       pendingLink = null;
+      lastSelected = selected;
       syncPill();
     });
     var resizeObserver = new ResizeObserver(syncPill);
@@ -401,6 +427,7 @@
       resizeObserver.disconnect();
       clearTimeout(travelTimer);
     }, { once: true });
+    lastSelected = visibleLinks().find(function (link) { return link.classList.contains('active'); });
     syncPill();
   }
 
@@ -634,19 +661,6 @@
     }
   }
 
-  function pushUnloadedAds() {
-    requestAnimationFrame(function () {
-      document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(function (ins) {
-        if (!ins.isConnected || ins.offsetWidth <= 0 || window.getComputedStyle(ins).display === 'none') {
-          return;
-        }
-        try {
-          (window.adsbygoogle = window.adsbygoogle || []).push({});
-        } catch (e) {}
-      });
-    });
-  }
-
   var mobileChrome = window.matchMedia('(max-width: 768px)');
   var chromeFrame = 0;
   var lastChromeScrollY = Math.max(0, window.scrollY);
@@ -793,10 +807,11 @@
   }
 
   function hasContentUnderBottomChrome(shell, main) {
-    var hasBottom = (main && !main.classList.contains('no-bottom-nav')) ||
-      Boolean(shell.querySelector(':scope > .writing-list-dock'));
+    var hasDock = Boolean(shell.querySelector(':scope > .writing-list-dock, :scope > .tool-mobile-dock'));
+    var hasBottom = (main && !main.classList.contains('no-bottom-nav')) || hasDock;
     if (!hasBottom) return false;
-    var moreBelow = (window.scrollY + window.innerHeight) < (document.documentElement.scrollHeight - 10);
+    var threshold = hasDock ? 2 : 10;
+    var moreBelow = (window.scrollY + window.innerHeight) < (document.documentElement.scrollHeight - threshold);
     return moreBelow;
   }
 
@@ -863,7 +878,6 @@
 
   window.addEventListener('navil:refresh', refreshShell);
   refreshShell();
-  pushUnloadedAds();
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
     if (getSavedTheme() === 'auto') applyTheme('auto', document);
@@ -889,7 +903,9 @@
     });
   }
 
+  var headRevision = 0;
   function syncHeadElementsCleanly(newDoc) {
+    var revision = ++headRevision;
     if (newDoc.title && document.title !== newDoc.title) {
       document.title = newDoc.title;
     }
@@ -915,6 +931,7 @@
 
     var wantedStylesheets = new Set();
     var wantedInlineStyles = new Set();
+    var pendingStyles = [];
     Array.from(newDoc.head.children).forEach(function (el) {
       if (el.tagName === 'SCRIPT' && el.type !== 'application/ld+json' && !el.hasAttribute('data-astro-exec')) {
         document.head.appendChild(document.adoptNode(el));
@@ -923,7 +940,15 @@
         if (!href) return;
         wantedStylesheets.add(href);
         if (!existingStylesheets.has(href)) {
-          document.head.appendChild(document.adoptNode(el.cloneNode(true)));
+          var cloneLink = document.adoptNode(el.cloneNode(true));
+          pendingStyles.push(new Promise(function (resolve) {
+            var done = false;
+            var finish = function () { if (!done) { done = true; resolve(); } };
+            cloneLink.addEventListener('load', finish, { once: true });
+            cloneLink.addEventListener('error', finish, { once: true });
+            setTimeout(finish, 250);
+          }));
+          document.head.appendChild(cloneLink);
         }
       } else if (el.tagName === 'STYLE') {
         var viteId = el.getAttribute('data-vite-dev-id');
@@ -942,12 +967,20 @@
     });
 
     removableMeta.forEach(function (el) { el.remove(); });
-    existingStylesheets.forEach(function (el, href) {
-      if (!wantedStylesheets.has(href)) el.remove();
-    });
-    existingInlineStyles.forEach(function (el, key) {
-      if (!wantedInlineStyles.has(key)) el.remove();
-    });
+    var removeOldStyles = function () {
+      if (revision !== headRevision) return;
+      existingStylesheets.forEach(function (el, href) {
+        if (!wantedStylesheets.has(href)) el.remove();
+      });
+      existingInlineStyles.forEach(function (el, key) {
+        if (!wantedInlineStyles.has(key)) el.remove();
+      });
+    };
+    if (pendingStyles.length) {
+      Promise.all(pendingStyles).then(removeOldStyles);
+    } else {
+      removeOldStyles();
+    }
   }
 
   function syncRootAttributesCleanly(newDoc) {
@@ -967,7 +1000,7 @@
     targetEl.replaceChildren.apply(targetEl, nodes);
   }
 
-  function inPlaceShellSwap(newDoc, navCls, toPath, routeChanged) {
+  function inPlaceShellSwap(newDoc, navCls) {
     var curShell = document.getElementById('app-shell');
     var newShell = newDoc.getElementById('app-shell');
     if (!curShell || !newShell) return;
@@ -976,10 +1009,11 @@
     syncRootAttributesCleanly(newDoc);
     syncHeadElementsCleanly(newDoc);
 
-    if (navCls === 'nav-none') {
+    var keepTabChrome = navCls === 'nav-tab' || navCls === 'nav-none' || navCls === 'nav-fade';
+    if (keepTabChrome) {
       curShell.classList.add('is-tab-swapping');
     }
-    curShell.classList.remove('nav-initial', 'nav-push', 'nav-pop', 'nav-none');
+    curShell.classList.remove('nav-initial', 'nav-push', 'nav-pop', 'nav-fade', 'nav-tab', 'nav-none');
     curShell.classList.add(navCls);
 
     replaceAdoptedChildren(
@@ -1011,7 +1045,7 @@
       );
     }
 
-    curShell.querySelectorAll(':scope > .writing-list-dock, :scope > .writing-search-dock, :scope > .writing-controls-sheet, :scope > .variant-header-row').forEach(function (el) {
+    curShell.querySelectorAll(':scope > .writing-list-dock, :scope > .writing-search-dock, :scope > .writing-controls-sheet, :scope > .variant-header-row, :scope > .tool-mobile-dock').forEach(function (el) {
       el.remove();
     });
     curShell.removeAttribute('data-reader-switch-pinned');
@@ -1042,29 +1076,8 @@
       button.setAttribute('aria-expanded', 'false');
     });
 
-    syncActiveNavItems(toPath, document);
-    applyTheme(getSavedTheme(), document);
-    if (typeof window.__elvanApplyLangMode === 'function') {
-      window.__elvanApplyLangMode(document);
-    }
-
-    var isMain = MAIN_LEVEL_PATHS.indexOf(normPath(toPath)) !== -1;
     resetScrollChromeState(240);
-    if (mobileChrome.matches) {
-      curShell.toggleAttribute('data-mobile-scrolled', false);
-      var hasBottom = isMain || Boolean(curShell.querySelector(':scope > .writing-list-dock'));
-      var overflows = document.documentElement.scrollHeight > (window.innerHeight + 6);
-      curShell.toggleAttribute('data-mobile-bottom-fade', Boolean(hasBottom && overflows));
-    }
-    if (navCls === 'nav-none') {
-      if (curMain) {
-        if (curMain._tabEnterTimer) clearTimeout(curMain._tabEnterTimer);
-        curMain.classList.toggle('is-tab-entering', routeChanged);
-        curMain._tabEnterTimer = window.setTimeout(function () {
-          curMain._tabEnterTimer = 0;
-          curMain.classList.remove('is-tab-entering');
-        }, 220);
-      }
+    if (keepTabChrome) {
       requestAnimationFrame(function () {
         var s = document.getElementById('app-shell');
         if (s) s.classList.remove('is-tab-swapping');
@@ -1072,35 +1085,17 @@
     }
   }
 
-  var loadingNavigation = null;
-  function clearRouteSkeleton() {
-    loadingNavigation = null;
-    var panel = document.getElementById('route-skeleton');
-    if (panel) panel.hidden = true;
-    document.getElementById('app-main-content')?.removeAttribute('aria-busy');
-  }
-  document.addEventListener('astro:before-preparation', function (event) {
-    clearRouteSkeleton();
-    if (event.defaultPrevented || !event.to || !event.from || event.to.pathname === event.from.pathname) return;
-    loadingNavigation = event;
-    var panel = document.getElementById('route-skeleton');
-    if (!panel) return;
-    panel.hidden = false;
-    var main = document.getElementById('app-main-content');
-    if (main) main.setAttribute('aria-busy', 'true');
-    function cancel() { if (loadingNavigation === event) clearRouteSkeleton(); }
-    if (event.signal) {
-      if (event.signal.aborted) { cancel(); return; }
-      event.signal.addEventListener('abort', cancel, { once: true });
+  function getNavigationMotion(event) {
+    var srcLink = event.sourceElement && event.sourceElement.closest('a[href]');
+    if (srcLink) {
+      var rel = (srcLink.getAttribute('rel') || '').toLowerCase();
+      if (rel === 'next') return 'nav-push';
+      if (rel === 'prev') return 'nav-pop';
+      if (srcLink.matches('a[data-nav-motion="fade"]')) return 'nav-fade';
     }
-    var load = event.loader;
-    event.loader = async function () {
-      try { await load(); } catch (error) { cancel(); throw error; }
-      if (event.defaultPrevented) cancel();
-    };
-  });
-  document.addEventListener('astro:after-swap', clearRouteSkeleton);
-  window.addEventListener('pageshow', clearRouteSkeleton);
+    return computeNavClass(event.from.pathname, event.to.pathname, event.direction);
+  }
+
   document.addEventListener('astro:after-preparation', function () {
     var origStartVT = document.startViewTransition;
     if (typeof origStartVT !== 'function') return;
@@ -1137,7 +1132,7 @@
 
     var toPath = ev.to ? ev.to.pathname : window.location.pathname;
     var fromPath = ev.from ? ev.from.pathname : window.location.pathname;
-    var navCls = computeNavClass(fromPath, toPath, ev.direction);
+    var navCls = getNavigationMotion(ev);
 
     // Use the actual previous entry, which holds Astro's saved scroll position.
     if (ev.navigationType === 'push' && normPath(fromPath) !== normPath(toPath) &&
@@ -1152,22 +1147,22 @@
 
     if (curShell && newShell) {
       ev.swap = function () {
-        inPlaceShellSwap(newDoc, navCls, toPath, normPath(fromPath) !== normPath(toPath));
+        inPlaceShellSwap(newDoc, navCls);
       };
       return;
     }
 
     if (newShell) {
-      newShell.classList.remove('nav-initial', 'nav-push', 'nav-pop', 'nav-none');
+      newShell.classList.remove('nav-initial', 'nav-push', 'nav-pop', 'nav-fade', 'nav-tab', 'nav-none');
       newShell.classList.add(navCls);
     }
 
     applyTheme(getSavedTheme(), newDoc);
-    syncActiveNavItems(toPath, document);
     syncActiveNavItems(toPath, newDoc);
   });
 
   document.addEventListener('astro:after-swap', function () {
+    clearPendingTab?.();
     document.body.style.overflow = '';
     if (pageBackPath) {
       history.replaceState({ ...history.state, navilPageBack: pageBackPath }, '');
@@ -1182,14 +1177,11 @@
   });
 
   document.addEventListener('astro:page-load', function () {
-    syncActiveNavItems(window.location.pathname, document);
-    applyTheme(getSavedTheme(), document);
     bindPersistentShellEvents();
     bindPerPageMobileMenuAndThemes();
     syncMobileChrome();
     queueMobileChrome();
-    pushUnloadedAds();
-  });
+    });
 
   // Unregister legacy SPA service worker if installed in visitor's browser
   if (configuration?.removeLegacyServiceWorker !== undefined && 'serviceWorker' in navigator) {

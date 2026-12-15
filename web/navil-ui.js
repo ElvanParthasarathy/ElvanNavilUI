@@ -110,9 +110,9 @@ export function createMobileMenu(items) {
 }
 
 export function createSearchPill({
-  label = 'Search', placeholder = label, closeLabel = 'Close search', onSearch, hidden = true,
+  label = 'Search', placeholder = label, closeLabel = 'Close search', clearLabel = 'Clear search', onSearch, hidden = true,
 } = {}) {
-  const input = element('input', '', { type: 'search', enterkeyhint: 'search', 'aria-label': label, placeholder });
+  const input = element('input', '', { type: 'text', role: 'searchbox', inputmode: 'search', enterkeyhint: 'search', autocomplete: 'off', 'aria-label': label, placeholder });
   const close = element('button', 'top-dot-btn', { type: 'button', 'aria-label': closeLabel }, [createIcon('close')]);
   const dock = element('div', 'writing-search-dock', { role: 'search' }, [
     element('label', 'writing-search-pill', {}, [createIcon('search'), input]), close,
@@ -123,15 +123,30 @@ export function createSearchPill({
     dock.hidden = true;
     trigger?.focus();
   }
-  close.addEventListener('click', dismiss);
-  input.addEventListener('input', () => onSearch?.(input.value));
+  function clearOrDismiss() {
+    if (!input.value) {
+      dismiss();
+      return;
+    }
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+  }
+  close.addEventListener('click', clearOrDismiss);
+  input.addEventListener('input', () => {
+    close.setAttribute('aria-label', input.value ? clearLabel : closeLabel);
+    onSearch?.(input.value);
+  });
   dock.addEventListener('keydown', event => {
-    if (event.key === 'Escape') dismiss();
+    if (event.key === 'Escape' && !event.isComposing) {
+      event.preventDefault();
+      clearOrDismiss();
+    }
   });
   return {
     node: dock,
     input,
-    open(opener) { trigger = opener; dock.hidden = false; input.focus(); },
+    open(opener) { trigger = opener; close.setAttribute('aria-label', input.value ? clearLabel : closeLabel); dock.hidden = false; input.focus(); },
     close: dismiss,
   };
 }

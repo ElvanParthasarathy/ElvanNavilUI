@@ -3,6 +3,10 @@
 .kotlin/
 build/
 **/build/
+**/node_modules/
+web/dist/
+web/explorer-dist/
+*.tgz
 local.properties
 *.iml
 *.log

@@ -187,6 +187,8 @@
     align-items: center;
 }
 
+.desktop-topbar-badge[hidden] { display: none; }
+
 /* Right Section - Differentiated Floating Glass Pill Controls */
 .desktop-topbar-right {
     display: flex;

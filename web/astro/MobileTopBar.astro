@@ -1,12 +1,12 @@
 ---
 import Icon from './Icon.astro';
 interface Props {
-  labels: { titleTa: string; titleEn: string; titleKey?: string };
+  labels: { titleTa: string; titleEn?: string; titleKey?: string };
   backHref?: string;
   backLabel: string;
 }
 const { labels: { titleTa, titleEn, titleKey }, backHref, backLabel } = Astro.props;
-const customPair = !titleKey;
+const customPair = !titleKey && Boolean(titleEn);
 ---
 
 {backHref && <div class="mobile-back-glass" aria-hidden="true"></div>}
@@ -21,7 +21,7 @@ const customPair = !titleKey;
 
   <div class="brand">
     <div class="mobile-brand-labels" data-about-copy-pair={customPair ? '' : undefined}>
-      <span lang="en" data-ui-ta={titleKey}>{titleEn}</span>
+      {titleEn && <span lang="en" data-ui-ta={titleKey}>{titleEn}</span>}
       <span lang="ta" data-ui-en={titleKey} data-about-tamil={customPair ? '' : undefined}>{titleTa}</span>
     </div>
   </div>
