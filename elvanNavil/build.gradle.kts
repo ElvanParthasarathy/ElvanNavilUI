@@ -1,4 +1,4 @@
-// Elvan Navil UI: the shell (large title that folds into the pill, floating navbar and pills, selection, frosted glass),
+// Elvan UI: the shell (large title that folds into the pill, floating navbar and pills, selection, frosted glass),
 // its colours, sizes, font and icons. Shared by Udukkai and other apps; it knows nothing of any app.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -54,9 +54,9 @@ android {
 publishing {
     publications.withType<MavenPublication>().configureEach {
         pom {
-            name.set("Elvan Navil UI")
+            name.set("Elvan UI")
             description.set("Reusable Compose Multiplatform design system for Elvan apps (Android and Desktop).")
-            url.set("https://github.com/ElvanParthasarathy/ElvanNavilUI")
+            url.set("https://github.com/ElvanParthasarathy/ElvanUI")
             licenses {
                 license {
                     name.set("The Apache License, Version 2.0")
@@ -68,13 +68,13 @@ publishing {
                     id.set("ElvanParthasarathy")
                     name.set("Elvan Parthasarathy")
                     email.set("elvanpartha@gmail.com")
-                    url.set("https://elvannavil.vercel.app")
+                    url.set("https://elvanparthasarathy.vercel.app")
                 }
             }
             scm {
-                connection.set("scm:git:https://github.com/ElvanParthasarathy/ElvanNavilUI.git")
-                developerConnection.set("scm:git:ssh://git@github.com/ElvanParthasarathy/ElvanNavilUI.git")
-                url.set("https://github.com/ElvanParthasarathy/ElvanNavilUI")
+                connection.set("scm:git:https://github.com/ElvanParthasarathy/ElvanUI.git")
+                developerConnection.set("scm:git:ssh://git@github.com/ElvanParthasarathy/ElvanUI.git")
+                url.set("https://github.com/ElvanParthasarathy/ElvanUI")
             }
         }
     }

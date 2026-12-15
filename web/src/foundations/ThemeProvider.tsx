@@ -89,7 +89,7 @@ export function ThemeProvider({
 }
 
 /**
- * Reads the active Elvan Navil UI theme mode and resolved theme.
+ * Reads the active Elvan UI theme mode and resolved theme.
  */
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);

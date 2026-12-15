@@ -1,6 +1,6 @@
-# Elvan Navil UI Web
+# Elvan UI Web
 
-A browser-native shell for React, Astro, and plain HTML. Navil’s Astro layouts use the same styles and runtime for the sliding pill, press states, edge fades, and scroll behavior. This package includes desktop and mobile headers, the desktop rail, mobile dock and menu, search pill, cards, and footer.
+A browser-native shell for React, Astro, and plain HTML. The website’s Astro layouts use the same styles and runtime for the sliding pill, press states, edge fades, and scroll behavior. This package includes desktop and mobile headers, the desktop rail, mobile dock and menu, search pill, cards, and footer.
 
 ## Plain HTML
 
@@ -75,7 +75,7 @@ For React Router, pass the path from `useLocation()` and the function from `useN
 - `createCard()` accepts a content node and an optional link. `createFooter()` accepts a brand, link groups, and copyright, with optional alternate-language text for the brand, description, headings, and links. Pass the footer node to `mountNavilUI`.
 - Set `--navil-font` on an ancestor to use your project’s typeface. Theme choice buttons use `data-theme-choice="light"`, `"auto"`, or `"dark"`. The runtime sets `data-theme` on the document and follows system appearance in auto mode.
 
-The package exports JavaScript and CSS with no browser framework or build dependency. Navil’s Astro route metadata, translations, and content loading stay in the site adapter.
+The package exports JavaScript and CSS with no browser framework or build dependency. The website’s Astro route metadata, translations, and content loading stay in the site adapter.
 
 
 ## First-Party React Design System (`@elvan/navil-ui-web/react`)

@@ -1,6 +1,6 @@
-# Elvan Navil UI
+# Elvan UI
 
-Reusable multi-platform design system for **Elvan Navil** applications across **Compose Multiplatform (Android & Desktop)** and **Web (Plain HTML, React, and Astro)**.
+Reusable multi-platform design system for **Elvan** applications across **Compose Multiplatform (Android & Desktop)** and **Web (Plain HTML, React, and Astro)**.
 
 It provides the shared visual language, shell navigation, frosted-glass physics, typography tokens, and common components once so applications supply only their own data, routes, and wording.
 
@@ -42,14 +42,14 @@ dependencies {
 In the consuming app's `settings.gradle.kts`:
 
 ```kotlin
-includeBuild("../ElvanNavilUI")
+includeBuild("../ElvanUI")
 ```
 
 ---
 
 ### 2. Web UI (`web/` — `@elvan/navil-ui-web` & `web/astro/`)
 
-Browser-native UI package and Astro/React primitives used by [ElvanNavilStudio](https://github.com/ElvanParthasarathy/ElvanNavilStudio).
+Browser-native UI package and Astro/React primitives used by [ElvanPortfolio](https://github.com/ElvanParthasarathy/ElvanPortfolio).
 
 #### Included
 - **Standalone Web Shell (`web/navil-ui.js`, `navil-ui.css`, `shell-runtime.js`, `icons.js`)**: `mountNavilUI()`, `createTopBars()`, `createNavigation()`, `createEdgeFades()`, `createMobileMenu()`, `createSearchPill()`, `createCard()`, `createFooter()`
@@ -61,7 +61,7 @@ See [`web/README.md`](web/README.md) and [`web/example.html`](web/example.html) 
 ```json
 {
   "dependencies": {
-    "@elvan/navil-ui-web": "file:../ElvanNavilUI/web"
+    "@elvan/navil-ui-web": "file:../ElvanUI/web"
   }
 }
 ```
@@ -72,7 +72,7 @@ See [`web/README.md`](web/README.md) and [`web/example.html`](web/example.html) 
 
 - Use `ShellColors` (Compose) or CSS theme tokens (`--bg-app`, `--bg-panel`, `--text-main`) instead of hardcoded colors.
 - Use Elvan Sans through `LocalAppFontFamily` or `--navil-font`.
-- Keep app-specific strings, routes, and data outside `ElvanNavilUI` and pass them as parameters/props.
+- Keep app-specific strings, routes, and data outside `ElvanUI` and pass them as parameters/props.
 - Destructive actions must use explicit confirmation sheets.
 
 ---

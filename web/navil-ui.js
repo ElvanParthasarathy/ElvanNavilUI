@@ -187,7 +187,7 @@ export function mountNavilUI(host, {
   title, links, rootPaths = links.map(link => new URL(link.href, location.href).pathname),
   mobileMenu = [], footer, onNavigate, ...topBar
 }) {
-  if (document.getElementById('app-shell')) throw new Error('Mount one Navil UI shell per document.');
+  if (document.getElementById('app-shell')) throw new Error('Mount one Elvan UI shell per document.');
   const content = element('div', 'navil-web-content', {}, [...host.childNodes]);
   const body = element('div', 'main-content-body', {}, footer ? [content, footer] : [content]);
   const main = element('main', 'main-content', { id: 'app-main-content' }, [body]);

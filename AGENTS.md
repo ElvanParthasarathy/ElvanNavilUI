@@ -1,10 +1,10 @@
-# AGENTS.md — Elvan UI Design System (`ElvanNavilUI`)
+# AGENTS.md — Elvan UI Design System (`ElvanUI`)
 
 This repository is the authoritative single source of truth for Elvan Parthasarathy's cross-platform **Elvan UI** design system (`elvanNavil/` Compose Multiplatform and `web/` `@elvan/navil-ui-web`).
 
 ## 1. Strict Separation of Concerns
 - Keep `@elvan/navil-ui-web` free of website business logic, routing (`react-router-dom`), Firebase/Supabase SDKs, CMS data models, or website-specific translated copy.
-- Components accept generic props (`label`, `title`, `items`, `href`, `renderLink`, `onClick`, `onClose`) and remain portable across `ElvanNavilStudio`, Electron apps, and future Elvan web apps.
+- Components accept generic props (`label`, `title`, `items`, `href`, `renderLink`, `onClick`, `onClose`) and remain portable across `ElvanPortfolio`, Electron apps, and future Elvan web apps.
 
 ## 2. Visual Fidelity & First-Party Ownership
 - All web primitives (`ElvanShell`, `DesktopWorkspaceSidebar`, `CategoryCard`, `PreferencePill`, `TranslSwitch`, `ExpandPill`, `ReaderDisclosure`, `ControlsBottomSheet`, `MobileSearchDock`, `SearchPill`, `SiteFooter`, `triggerPressWave`, buttons, dialogs, inputs) must support single-language UI callers cleanly while preserving exact original Astro/Elvan styling, animations (e.g., 285ms `cubic-bezier(.22, 1.15, .36, 1)` sliding pill indicator, 480ms pointer/keyboard `triggerPressWave` ripples, `useFloatingNavPill` sliding dock physics), and CSS variables (`--bg-app`, `--bg-panel`, `--text-main`, `--text-muted`, `--elvan-*`).
