@@ -25,6 +25,7 @@ import {
   TextField,
   TranslSwitch,
   symbolNames,
+  triggerPressWave,
   useTheme,
   type ElvanShellNavItem,
   type IconName,
@@ -32,19 +33,10 @@ import {
 
 type TabKey = 'shell' | 'tokens' | 'category' | 'reader' | 'controls' | 'forms' | 'icons';
 
-const NAV_ITEMS: ReadonlyArray<ElvanShellNavItem> = [
-  { key: 'shell', href: '#shell', label: 'முகப்பு', subLabel: 'Shell', tooltip: 'Shell & Tokens', icon: 'House' },
-  { key: 'category', href: '#category', label: 'எழுத்துகள்', subLabel: 'Cards', tooltip: 'Category Cards', icon: 'Feather' },
-  { key: 'reader', href: '#reader', label: 'வாசிப்பு', subLabel: 'Reader', tooltip: 'Reader Controls', icon: 'BookOpen' },
-  { key: 'controls', href: '#controls', label: 'கட்டுப்பாடு', subLabel: 'Controls', tooltip: 'Preference & Sheets', icon: 'SlidersHorizontal' },
-  { key: 'icons', href: '#icons', label: 'சின்னங்கள்', subLabel: 'Icons', tooltip: 'Icons & Forms', icon: 'SquaresFour' },
-];
-
 export function ExplorerApp() {
   const { mode, resolvedTheme, setMode } = useTheme();
   const [activeTab, setActiveTab] = useState<TabKey>('shell');
-  const [langOrder, setLangOrder] = useState<'ta' | 'en'>('ta');
-  const [langMode, setLangMode] = useState<'bilingual' | 'tanglish-en'>('bilingual');
+  const [language, setLanguage] = useState<'en' | 'ta'>('en');
   const [translChecked, setTranslChecked] = useState(false);
   const [uraiOpen, setUraiOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -54,6 +46,15 @@ export function ExplorerApp() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [iconQuery, setIconQuery] = useState('');
   const [page, setPage] = useState(1);
+
+  const isTa = language === 'ta';
+  const navItems: ReadonlyArray<ElvanShellNavItem> = [
+    { key: 'shell', href: '#shell', label: isTa ? 'முகப்பு' : 'Shell', shortLabel: isTa ? 'முகப்பு' : 'Shell', icon: 'House', prefixes: ['/shell'] },
+    { key: 'category', href: '#category', label: isTa ? 'அட்டைகள்' : 'Cards', shortLabel: isTa ? 'அட்டைகள்' : 'Cards', icon: 'Feather', prefixes: ['/category'] },
+    { key: 'reader', href: '#reader', label: isTa ? 'வாசிப்பு' : 'Reader', shortLabel: isTa ? 'வாசிப்பு' : 'Reader', icon: 'BookOpen', prefixes: ['/reader'] },
+    { key: 'controls', href: '#controls', label: isTa ? 'கட்டுப்பாடு' : 'Controls', shortLabel: isTa ? 'கட்டு' : 'Controls', icon: 'SlidersHorizontal', prefixes: ['/controls'] },
+    { key: 'icons', href: '#icons', label: isTa ? 'சின்னங்கள்' : 'Icons', shortLabel: isTa ? 'சின்னம்' : 'Icons', icon: 'SquaresFour', prefixes: ['/icons'] },
+  ];
 
   const iconEntries = (Object.keys(symbolNames) as Array<keyof typeof symbolNames>).filter((name) =>
     name.toLowerCase().includes(iconQuery.trim().toLowerCase()),
@@ -90,25 +91,14 @@ export function ExplorerApp() {
 
   const languagePreferences = (
     <div className="language-preferences">
-      <div className="preference-group" role="group" aria-label="Language">
-        <span className="preference-label">{langOrder === 'ta' ? 'மொழி' : 'Language'}</span>
+      <div className="preference-group" role="group" aria-label={isTa ? 'மொழி' : 'Language'}>
+        <span className="preference-label">{isTa ? 'மொழி' : 'Language'}</span>
         <PreferencePill count={2}>
-          <button type="button" aria-pressed={langOrder === 'ta'} onClick={() => setLangOrder('ta')} lang="ta">
-            தமிழ்
-          </button>
-          <button type="button" aria-pressed={langOrder === 'en'} onClick={() => setLangOrder('en')} lang="en">
+          <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')} lang="en">
             English
           </button>
-        </PreferencePill>
-      </div>
-      <div className="preference-group" role="group" aria-label="Script">
-        <span className="preference-label">{langOrder === 'ta' ? 'எழுத்துமுறை' : 'Script Mode'}</span>
-        <PreferencePill count={2}>
-          <button type="button" aria-pressed={langMode === 'bilingual'} onClick={() => setLangMode('bilingual')} lang="ta">
+          <button type="button" aria-pressed={language === 'ta'} onClick={() => setLanguage('ta')} lang="ta">
             தமிழ்
-          </button>
-          <button type="button" aria-pressed={langMode === 'tanglish-en'} onClick={() => setLangMode('tanglish-en')} lang="en">
-            Tanglish
           </button>
         </PreferencePill>
       </div>
@@ -116,8 +106,8 @@ export function ExplorerApp() {
   );
 
   const appearancePreferences = (
-    <div className="appearance-preferences" role="group" aria-label="Appearance">
-      <span>{langOrder === 'ta' ? 'தோற்றம்' : 'Appearance'}</span>
+    <div className="appearance-preferences" role="group" aria-label={isTa ? 'தோற்றம்' : 'Appearance'}>
+      <span>{isTa ? 'தோற்றம்' : 'Appearance'}</span>
       <PreferencePill count={3}>
         <button type="button" aria-pressed={mode === 'light'} onClick={() => setMode('light')} aria-label="Light">
           <ElvanIcon name="Sun" size={18} />
@@ -138,46 +128,58 @@ export function ExplorerApp() {
       rootPaths={['/shell', '/category', '/reader', '/controls', '/icons']}
       desktopHref="#shell"
       desktopTitle="Elvan UI"
-      desktopSubtitle={`Component Explorer · ${resolvedTheme}`}
       desktopBadge="v0.2.0"
       mobileTitle="Elvan UI"
-      mobileSubtitle="Component Explorer"
-      navItems={NAV_ITEMS.map((item) => ({
-        ...item,
-        prefixes: [`/${item.key}`],
-      }))}
+      navItems={navItems}
+      desktopSecondaryLinks={[
+        { href: '#tokens', label: isTa ? 'குறியீடுகள்' : 'Tokens', icon: 'Palette' },
+        { href: '#forms', label: isTa ? 'படிவங்கள்' : 'Forms', icon: 'Gear' },
+      ]}
       renderLink={renderExplorerLink}
       themeMode={mode}
-      languageTriggerLabel={langOrder === 'ta' ? 'மொழி' : 'Language'}
+      languageTriggerLabel={isTa ? 'தமிழ்' : 'English'}
       languagePreferences={languagePreferences}
       appearancePreferences={appearancePreferences}
       popupLinks={[
-        { href: '#tokens', label: 'Design Tokens', secondaryLabel: 'CSS Vars' },
-        { href: '#forms', label: 'Admin Controls', secondaryLabel: 'Inputs' },
+        { href: '#tokens', label: isTa ? 'வடிவமைப்புக் குறியீடுகள்' : 'Design Tokens' },
+        { href: '#forms', label: isTa ? 'படிவக் கட்டுப்பாடுகள்' : 'Admin Controls' },
       ]}
       desktopTopBarActions={
         <div className="topbar-controls-area">
-          <button type="button" className="desktop-topbar-pill-btn" onClick={() => setActiveTab('tokens')}>
+          <button
+            type="button"
+            className="desktop-topbar-pill-btn"
+            onPointerDown={triggerPressWave}
+            onClick={() => setActiveTab('tokens')}
+          >
             Tokens
           </button>
-          <button type="button" className="desktop-topbar-pill-btn" onClick={() => setActiveTab('forms')}>
+          <button
+            type="button"
+            className="desktop-topbar-pill-btn"
+            onPointerDown={triggerPressWave}
+            onClick={() => setActiveTab('forms')}
+          >
             Forms
           </button>
         </div>
       }
       footer={
         <SiteFooter
-          brand="Elvan UI"
+          brand={isTa ? 'எல்வன் இடைமுகம்' : 'Elvan UI'}
           brandHref="#shell"
-          alternateBrand="எல்வன் இடைமுக அமைப்பு"
-          description="First-party visual primitives recovered directly from the original Elvan design language."
+          description={
+            isTa
+              ? 'எல்வன் வடிவமைப்பு அமைப்பிலிருந்து பிரித்தெடுக்கப்பட்ட முதனிலை UI கூறுகள்.'
+              : 'First-party visual primitives recovered directly from the original Elvan design language.'
+          }
           groups={[
             {
               links: [
-                { href: '#shell', label: 'Shell & Rail', alternateLabel: 'கட்டமைப்பு' },
-                { href: '#category', label: 'Category Cards', alternateLabel: 'வகை அட்டைகள்' },
-                { href: '#reader', label: 'Reader Controls', alternateLabel: 'வாசிப்புக் கருவிகள்' },
-                { href: '#controls', label: 'Preferences', alternateLabel: 'விருப்பங்கள்' },
+                { href: '#shell', label: isTa ? 'கட்டமைப்பு' : 'Shell & Rail' },
+                { href: '#category', label: isTa ? 'வகை அட்டைகள்' : 'Category Cards' },
+                { href: '#reader', label: isTa ? 'வாசிப்புக் கருவிகள்' : 'Reader Controls' },
+                { href: '#controls', label: isTa ? 'விருப்பங்கள்' : 'Preferences' },
               ],
             },
           ]}
@@ -193,8 +195,8 @@ export function ExplorerApp() {
                 <div>
                   <Heading level={1}>Elvan UI — Recovered Design System</Heading>
                   <Text tone="muted" size="sm">
-                    Original floating vertical glass rail, mobile bottom capsule dock, 285ms spring PreferencePill,
-                    category cards with fillOnPress icons, and literary reader controls.
+                    Jekel-style desktop workspace sidebar with press-wave ripples, mobile bottom capsule dock,
+                    285ms spring PreferencePill, category cards with fillOnPress icons, and literary reader controls.
                   </Text>
                 </div>
                 <Badge tone="accent">{resolvedTheme.toUpperCase()}</Badge>
@@ -247,40 +249,31 @@ export function ExplorerApp() {
                   <CategoryCard
                     href="#category"
                     icon="Pen"
-                    title="செய்யுள்கள்"
-                    subTitle="Poems"
+                    title={isTa ? 'செய்யுள்கள்' : 'Poems'}
                     count={12}
-                    primaryLang="ta"
-                    secondaryLang="en"
-                    description="என் உணர்வுகளைப் பேசும் ஓசைநயமிக்க வரிகள்."
-                    subDescription="My lyrical verses and emotional expressions."
-                    footerLabel="செய்யுள்களை வாசிக்க"
+                    primaryLang={language}
+                    description={isTa ? 'என் உணர்வுகளைப் பேசும் ஓசைநயமிக்க வரிகள்.' : 'My lyrical verses and emotional expressions.'}
+                    footerLabel={isTa ? 'செய்யுள்களை வாசிக்க' : 'Read Poems'}
                     renderLink={renderExplorerLink}
                   />
                   <CategoryCard
                     href="#category"
                     icon="ChatCircleText"
-                    title="பொன்மொழிகள்"
-                    subTitle="Quotes"
+                    title={isTa ? 'பொன்மொழிகள்' : 'Quotes'}
                     count={8}
-                    primaryLang="ta"
-                    secondaryLang="en"
-                    description="என் பட்டறிவில் உதித்த சிந்தனைத் துளிகள்."
-                    subDescription="My short quotes and personal insights."
-                    footerLabel="பொன்மொழிகளைப் பார்க்க"
+                    primaryLang={language}
+                    description={isTa ? 'என் பட்டறிவில் உதித்த சிந்தனைத் துளிகள்.' : 'My short quotes and personal insights.'}
+                    footerLabel={isTa ? 'பொன்மொழிகளைப் பார்க்க' : 'Read Quotes'}
                     renderLink={renderExplorerLink}
                   />
                   <CategoryCard
                     href="#category"
                     icon="Wrench"
-                    title="கருவிகள்"
-                    subTitle="Tools"
+                    title={isTa ? 'கருவிகள்' : 'Tools'}
                     badge="Beta"
-                    primaryLang="ta"
-                    secondaryLang="en"
-                    description="மொழிமாற்றி, அரிச்சுவடி, கின்னரப்பெட்டி."
-                    subDescription="Transliterator, classical script trainer, piano."
-                    footerLabel="திறக்க"
+                    primaryLang={language}
+                    description={isTa ? 'மொழிமாற்றி, அரிச்சுவடி, கின்னரப்பெட்டி.' : 'Transliterator, classical script trainer, piano.'}
+                    footerLabel={isTa ? 'திறக்க' : 'Open Tools'}
                     renderLink={renderExplorerLink}
                   />
                 </div>
@@ -308,10 +301,8 @@ export function ExplorerApp() {
                     <ExpandPill
                       expanded={uraiOpen}
                       aria-controls="explorer-urai"
-                      primaryLabel="பொருள்"
-                      secondaryLabel="Meaning"
-                      primaryLang="ta"
-                      secondaryLang="en"
+                      primaryLabel={isTa ? 'பொருள்' : 'Meaning'}
+                      primaryLang={language}
                       onClick={() => {
                         setNotesOpen(false);
                         setUraiOpen((v) => !v);
@@ -320,10 +311,8 @@ export function ExplorerApp() {
                     <ExpandPill
                       expanded={notesOpen}
                       aria-controls="explorer-notes"
-                      primaryLabel="குறிப்புகள்"
-                      secondaryLabel="Notes"
-                      primaryLang="ta"
-                      secondaryLang="en"
+                      primaryLabel={isTa ? 'குறிப்புகள்' : 'Notes'}
+                      primaryLang={language}
                       onClick={() => {
                         setUraiOpen(false);
                         setNotesOpen((v) => !v);

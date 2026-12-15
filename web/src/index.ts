@@ -44,6 +44,12 @@ export {
   type ElvanShellContextValue,
 } from './navigation/ElvanShell';
 export {
+  DesktopWorkspaceSidebar,
+  type DesktopWorkspaceSidebarProps,
+  type DesktopSecondaryNavItem,
+} from './navigation/DesktopWorkspaceSidebar';
+export { triggerPressWave } from './motion/ripple';
+export {
   SidebarShell,
   NavigationGroup,
   NavigationItem,

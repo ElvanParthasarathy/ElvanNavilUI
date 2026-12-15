@@ -1148,8 +1148,8 @@ html[data-theme='dark'] #app-shell,
   }
 
   #app-sidebar.mobile-hidden-nav {
-    display: none !important;
-    visibility: hidden !important;
+    opacity: 0 !important;
+    transform: translateY(calc(100% + 28px)) scale(0.95) !important;
     pointer-events: none !important;
   }
 
@@ -1311,12 +1311,14 @@ html[data-theme='dark'] #app-shell,
   }
 
   #app-sidebar .nav-item[data-nav-key='home'],
-  #app-sidebar .nav-item[data-nav-key='about-mobile'] {
+  #app-sidebar .nav-item[data-nav-key='about-mobile'],
+  #app-sidebar .nav-item[data-nav-key='profile'] {
     --nav-tip-translate: 0px;
   }
 
   #app-sidebar .nav-item[data-nav-key='home']::after { left: 0; translate: 0 4px; }
-  #app-sidebar .nav-item[data-nav-key='about-mobile']::after { left: auto; right: 0; translate: 0 4px; }
+  #app-sidebar .nav-item[data-nav-key='about-mobile']::after,
+  #app-sidebar .nav-item[data-nav-key='profile']::after { left: auto; right: 0; translate: 0 4px; }
 
   #app-sidebar .nav-item[data-tip]:focus-visible:not(:active)::after {
     opacity: 1;

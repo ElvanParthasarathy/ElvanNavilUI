@@ -6,6 +6,7 @@
 @import '../../foundation.css';
 @import '../../desktop-topbar.css';
 @import '../../shell.css';
+@import './desktop-workspace-nav.css';
 @import '../../footer.css';
 @import '../../writing-controls.css';
 
@@ -74,7 +75,7 @@
     0 0 0 1px rgba(255, 255, 255, 0.10);
 }
 
-/* MobileTopBar styles matching src/வடிவமைப்பு/செயலி.css */
+/* Base fallback when mobile topbar renders outside #app-shell */
 .mobile-topbar .brand {
   display: flex;
   flex-direction: column;
@@ -83,20 +84,6 @@
   line-height: 1.1;
   gap: 2px;
   flex: 1;
-}
-
-.mobile-topbar.is-centered .brand,
-.mobile-topbar.has-back .brand {
-  margin-right: 0;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: auto;
-  max-width: 60%;
-  text-align: center;
-  align-items: center;
-  white-space: nowrap;
 }
 
 /* Mobile Header Menu Popup & Trigger Icons */
@@ -568,13 +555,10 @@ html[data-theme='light'] .preference-pill::before {
   outline-offset: 2px;
 }
 
-.transl-switch:active .transl-slider::before {
-  transform: scale(1.12);
+.transl-switch:active .transl-slider::before,
+.variant-switch-option:active .transl-slider::before {
+  scale: 1.12;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--text-main) 14%, transparent), 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.transl-switch:active input:checked + .transl-slider::before {
-  transform: translateX(16px) scale(1.12);
 }
 
 @media (hover: hover) and (pointer: fine) {

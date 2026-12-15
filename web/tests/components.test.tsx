@@ -14,6 +14,7 @@ import {
   Dialog,
   DropdownMenu,
   ElvanShell,
+  DesktopWorkspaceSidebar,
   PreferencePill,
   CategoryCard,
   TranslSwitch,
@@ -26,6 +27,7 @@ import {
   Pagination,
   NavilIcon,
   ElvanIcon,
+  triggerPressWave,
 } from '../src';
 
 describe('Elvan UI — React Primitives & Original Shell Fidelity', () => {
@@ -321,5 +323,52 @@ describe('Elvan UI — React Primitives & Original Shell Fidelity', () => {
     expect(disclosure.hasAttribute('inert')).toBe(true);
     await user.click(screen.getByRole('button', { name: /பொருள்/ }));
     expect(disclosure.hasAttribute('inert')).toBe(false);
+  });
+
+  it('DesktopWorkspaceSidebar renders primary & secondary navigation and triggers Jekel press-wave cleanup', async () => {
+    const user = userEvent.setup();
+    render(
+      <ElvanShell
+        pathname="/projects"
+        desktopTitle="Projects"
+        navItems={[
+          { key: 'home', href: '/', label: 'Home', shortLabel: 'Home', icon: 'House' },
+          { key: 'projects', href: '/projects', label: 'Projects', shortLabel: 'Work', icon: 'Folder', visibility: 'desktop' },
+        ]}
+        desktopSecondaryLinks={[
+          { href: '/resume', label: 'Resume', shortLabel: 'CV', icon: 'FileText' },
+          { href: '/contact', label: 'Contact', shortLabel: 'Mail', icon: 'EnvelopeSimple' },
+        ]}
+        languageTriggerLabel="Language"
+        languagePreferences={<div>Language Switcher</div>}
+        appearancePreferences={<div>Appearance Pill</div>}
+      >
+        <div>Workspace Content</div>
+      </ElvanShell>,
+    );
+
+    const desktopAside = document.getElementById('app-desktop-sidebar');
+    expect(desktopAside).toHaveClass('workspace-nav');
+    const activeDesktopLink = desktopAside?.querySelector('a[href="/projects"]');
+    expect(activeDesktopLink).toHaveClass('active');
+    expect(activeDesktopLink).toHaveAttribute('aria-current', 'page');
+    expect(desktopAside?.querySelector('a[href="/resume"]')).toBeInTheDocument();
+    expect(desktopAside?.querySelector('a[href="/contact"]')).toBeInTheDocument();
+
+    const langTrigger = document.getElementById('language-trigger-btn')!;
+    const langPopup = document.getElementById('language-popup')!;
+    expect(langPopup).toHaveAttribute('hidden');
+    expect(langPopup).toHaveClass('workspace-lang-popup');
+    expect(langPopup).not.toHaveClass('side-popup');
+    await user.click(langTrigger);
+    expect(langPopup).not.toHaveAttribute('hidden');
+
+    // Check press-wave helper safely on keyboard click even when Web Animations API isn't stubbed
+    const btn = document.createElement('button');
+    document.body.appendChild(btn);
+    await user.click(btn);
+    expect(() => triggerPressWave({ button: 0, type: 'click', detail: 0, target: btn } as any)).not.toThrow();
+    btn.remove();
+    expect(DesktopWorkspaceSidebar).toBeDefined();
   });
 });

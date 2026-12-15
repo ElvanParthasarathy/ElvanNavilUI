@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Jekel BMS Inspired Desktop Workspace Sidebar (`>= 769px`)
+   Preserves mobile floating dock (`<= 768px`) separately via `.mobile-floating-nav`.
+   ========================================================================== */
+
+.workspace-nav {
+  display: none;
+}
+
+.press-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 769px) {
+  #app-shell {
+    --rail: 204px;
+    --bar: 64px;
+    --edge: clamp(20px, 2.25vw, 36px);
+    --ui-soft: color-mix(in srgb, var(--text-main) 5%, transparent);
+    --ui-border: color-mix(in srgb, var(--text-main) 8%, transparent);
+    --desktop-rail-inset: 0px;
+    --desktop-rail-width: var(--rail);
+    --desktop-nav-offset: var(--rail);
+  }
+
+  /* Hide mobile capsule dock cleanly on desktop */
+  #app-sidebar.mobile-floating-nav {
+    display: none !important;
+  }
+
+  /* Render Jekel-style fixed left workspace column cleanly flush with surface */
+  #app-desktop-sidebar.workspace-nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    background: var(--bg-app);
+    border-right: 1px solid var(--border-light);
+    z-index: 990;
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  .workspace-brand-row {
+    height: var(--bar);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .workspace-brand-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: background-color 160ms ease;
+    box-sizing: border-box;
+  }
+
+  .workspace-brand-link:hover {
+    background: var(--ui-soft);
+  }
+
+  .workspace-brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--text-main) 8%, transparent);
+  }
+
+  .workspace-brand-mark > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .workspace-brand-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workspace-nav-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: visible;
+    padding: 4px 12px max(22px, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .workspace-nav .short-name {
+    display: none;
+  }
+
+  .workspace-links,
+  .workspace-tools {
+    display: grid;
+    gap: 4px;
+    flex: none;
+  }
+
+  .workspace-links {
+    --item-size: 44px;
+    padding: 2px 0;
+    grid-auto-rows: var(--item-size);
+  }
+
+  .workspace-nav a:not(.workspace-brand-link),
+  .workspace-nav .sidebar-tool-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 14px;
+    min-height: 44px;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: start;
+    text-decoration: none;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .workspace-nav a:not(.workspace-brand-link) svg,
+  .workspace-nav .sidebar-tool-btn svg,
+  .workspace-nav-avatar {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    opacity: 0.88;
+    transition: opacity 160ms ease;
+  }
+
+  .workspace-nav-avatar {
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  .workspace-nav-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .workspace-nav a:not(.workspace-brand-link):hover,
+  .workspace-nav .sidebar-tool-btn:hover,
+  .workspace-nav .sidebar-tool-btn.active-trigger {
+    color: var(--text-main);
+    background: var(--ui-soft);
+  }
+
+  .workspace-nav a:not(.workspace-brand-link)[aria-current='page'],
+  .workspace-nav a:not(.workspace-brand-link).active {
+    color: var(--text-main);
+    font-weight: 650;
+    background: var(--floating-pill-active);
+  }
+
+  .workspace-nav a:is(:hover, [aria-current='page'], .active) svg,
+  .workspace-nav .sidebar-tool-btn:is(:hover, .active-trigger) svg {
+    opacity: 1;
+  }
+
+  .workspace-nav :is(a, button):focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+  }
+
+  .workspace-nav .full-name,
+  .workspace-nav .short-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workspace-tool-popup-wrap {
+    position: relative;
+  }
+
+  #app-desktop-sidebar .workspace-lang-popup[hidden] {
+    display: none;
+  }
+
+  #app-desktop-sidebar .workspace-lang-popup {
+    position: fixed;
+    left: calc(var(--rail) + 12px);
+    right: auto;
+    bottom: 24px;
+    top: auto;
+    width: 264px;
+    min-width: 240px;
+    max-width: min(300px, calc(100vw - var(--rail) - 32px));
+    padding: 16px;
+    border-radius: 22px;
+    background: var(--floating-popup-fill);
+    backdrop-filter: var(--floating-popup-filter);
+    -webkit-backdrop-filter: var(--floating-popup-filter);
+    box-shadow: var(--floating-glass-shadow);
+    z-index: 1200;
+    animation: popupSlideRight 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .workspace-nav .workspace-appearance-slot {
+    margin-top: 8px;
+  }
+
+  .workspace-nav .appearance-preferences > span {
+    display: none;
+  }
+
+  .workspace-nav .preference-pill {
+    box-shadow: none;
+    background: var(--ui-soft);
+  }
+
+  .workspace-nav .preference-pill::before {
+    background: var(--bg-panel);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .workspace-nav .preference-pill > button {
+    min-block-size: 38px;
+    padding: 4px;
+  }
+
+  /* Align Main Content & Desktop Topbar with the new Jekel left sidebar */
+  #app-shell > .main-content {
+    margin-left: var(--desktop-nav-offset) !important;
+    width: calc(100% - var(--desktop-nav-offset)) !important;
+    padding-top: var(--bar);
+  }
+
+  #app-shell > .desktop-topbar {
+    left: var(--desktop-nav-offset) !important;
+    height: var(--bar);
+  }
+
+  #app-shell > .desktop-topbar::before {
+    left: var(--desktop-nav-offset) !important;
+  }
+
+  #app-shell > .desktop-topbar .desktop-topbar-circle-back-btn {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: 40px;
+    height: 40px;
+    margin-right: 4px;
+  }
+
+  /* Pinned variant row centers within content column cleanly */
+  #app-shell > .variant-header-row[data-reader-pinned] {
+    left: calc(var(--desktop-nav-offset) + (100vw - var(--desktop-nav-offset)) / 2) !important;
+  }
+}
+
+/* Compact desktop & tablet rail (`769px–1219px`), matching Jekel BMS compact rail */
+@media (min-width: 769px) and (max-width: 1219px) {
+  #app-shell {
+    --rail: 92px;
+    --bar: 62px;
+    --desktop-rail-width: 92px;
+    --desktop-nav-offset: 92px;
+  }
+
+  .workspace-brand-row {
+    justify-content: center;
+    padding: 0 8px;
+  }
+
+  .workspace-brand-link {
+    width: auto;
+    justify-content: center;
+    padding: 6px;
+  }
+
+  .workspace-brand-title,
+  .workspace-nav .full-name {
+    display: none !important;
+  }
+
+  .workspace-nav .short-name {
+    display: block !important;
+    font-size: 11px;
+    line-height: 1.15;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .workspace-nav-scroll {
+    padding: 4px 8px 18px;
+  }
+
+  .workspace-links {
+    --item-size: 54px;
+    gap: 3px;
+  }
+
+  .workspace-nav a:not(.workspace-brand-link),
+  .workspace-nav .sidebar-tool-btn {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 48px;
+    padding: 6px 4px;
+    gap: 3px;
+    border-radius: 20px;
+  }
+
+  .workspace-nav .preference-pill > button {
+    min-block-size: 34px;
+    padding: 0;
+  }
+
+  .workspace-nav .preference-pill svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* Short desktop window height adaptability (`<= 760px`) */
+@media (min-width: 769px) and (max-height: 760px) {
+  #app-shell {
+    --bar: 56px;
+  }
+
+  .workspace-nav-scroll {
+    gap: 10px;
+    padding-bottom: 14px;
+  }
+
+  .workspace-links {
+    --item-size: 40px;
+    gap: 2px;
+  }
+
+  .workspace-nav a:not(.workspace-brand-link),
+  .workspace-nav .sidebar-tool-btn {
+    min-height: 38px;
+  }
+
+  .workspace-nav .workspace-appearance-slot {
+    margin-top: 2px;
+  }
+}
