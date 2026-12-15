@@ -137,29 +137,118 @@ body,
   opacity: 1;
   transform: scale(1.08);
 }
-/* Restore the pre-Astro directional page entry on mobile and desktop.
-   Main tab changes and initial renders remain immediate, as in the React SPA. */
-@media (prefers-reduced-motion: no-preference) {
-  #app-shell {
-    --page-slide-duration: 400ms;
-    --page-slide-ease: cubic-bezier(.2, .8, .2, 1);
-    --page-entry-x: 40px;
-    --page-entry-y: 0px;
+/* Pre-Astro responsive route motion: desktop staggered content; mobile directional page.
+   The route stage is keyed by ElvanShell. Animate the actual content rather than
+   the stage wrapper so lazy route content can enter when it mounts. */
+#app-shell > #app-main-content > .main-content-body {
+  animation: none;
+}
+
+#app-shell > #app-main-content > .main-content-body :is(.page-view, .store-app-grid) {
+  animation: none;
+  opacity: 1;
+}
+
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body .animate-entry:not(.animate-entry .animate-entry) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > :not(.animate-entry):not(:has(.animate-entry)):not([aria-busy='true']):not(.ms-store-page) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-container > :not(.ms-store-body):not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-body > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)) {
+    animation: elvan-desktop-rise 500ms cubic-bezier(.2, .8, .2, 1) backwards;
   }
 
-  #app-shell.nav-pop { --page-entry-x: -40px; }
-
-  #app-shell:is(.nav-push, .nav-pop, .nav-fade) > #app-main-content > .main-content-body {
-    animation: navil-page-enter var(--page-slide-duration) var(--page-slide-ease);
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body .animate-entry:not(.animate-entry .animate-entry) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(1),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > :not(.animate-entry):not(:has(.animate-entry)):not([aria-busy='true']):not(.ms-store-page) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(1),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-container > :not(.ms-store-body):not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(1),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-body > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(1) {
+    animation-delay: 50ms;
   }
 
-  #app-shell:is(.nav-initial, .nav-none, .nav-tab) > #app-main-content > .main-content-body {
-    animation: none;
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body .animate-entry:not(.animate-entry .animate-entry) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(2),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > :not(.animate-entry):not(:has(.animate-entry)):not([aria-busy='true']):not(.ms-store-page) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(2),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-container > :not(.ms-store-body):not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(2),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-body > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(2) {
+    animation-delay: 100ms;
   }
 
-  @keyframes navil-page-enter {
-    from { opacity: .45; translate: var(--page-entry-x) 0; }
-    to { opacity: 1; translate: none; }
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body .animate-entry:not(.animate-entry .animate-entry) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(3),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > :not(.animate-entry):not(:has(.animate-entry)):not([aria-busy='true']):not(.ms-store-page) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(3),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-container > :not(.ms-store-body):not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(3),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-body > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(3) {
+    animation-delay: 150ms;
+  }
+
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body .animate-entry:not(.animate-entry .animate-entry) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(4),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > :not(.animate-entry):not(:has(.animate-entry)):not([aria-busy='true']):not(.ms-store-page) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(4),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-container > :not(.ms-store-body):not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(4),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-body > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(4) {
+    animation-delay: 200ms;
+  }
+
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body .animate-entry:not(.animate-entry .animate-entry) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(5),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > :not(.animate-entry):not(:has(.animate-entry)):not([aria-busy='true']):not(.ms-store-page) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(5),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-container > :not(.ms-store-body):not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(5),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-body > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(5) {
+    animation-delay: 250ms;
+  }
+
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body .animate-entry:not(.animate-entry .animate-entry) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(n+6),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > :not(.animate-entry):not(:has(.animate-entry)):not([aria-busy='true']):not(.ms-store-page) > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(n+6),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-container > :not(.ms-store-body):not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(n+6),
+  #app-shell:is(.nav-push, .nav-pop, .nav-fade, .nav-tab) > #app-main-content > .main-content-body > .ms-store-page:not(:has(.animate-entry)) .ms-store-body > *:not(:where([hidden], [aria-hidden='true'], [aria-busy='true'], [role='dialog'], .back-pill, .reader-header-area, .route-skeleton-layout, .ms-store-container)):nth-child(n+6) {
+    animation-delay: 300ms;
+  }
+}
+
+@keyframes elvan-desktop-rise {
+  from { opacity: 0; translate: 0 20px; }
+  to { opacity: 1; translate: none; }
+}
+
+/* Initial loads and reduced-motion mode must never leave content invisible. */
+#app-shell.nav-initial > #app-main-content > .main-content-body :is(.page-view, .animate-entry > *, .store-app-grid) {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+@media (max-width: 768px) {
+  #app-shell > #app-main-content > .main-content-body .animate-entry > *,
+  #app-shell > #app-main-content > .main-content-body .store-app-grid {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #app-shell:is(.nav-push, .nav-fade) > #app-main-content > .main-content-body {
+      --elvan-mobile-entry-x: 40px;
+    }
+
+    #app-shell.nav-pop > #app-main-content > .main-content-body {
+      --elvan-mobile-entry-x: -40px;
+    }
+
+    #app-shell:is(.nav-push, .nav-pop, .nav-fade) > #app-main-content > .main-content-body > :not([aria-busy='true']):not([hidden]):not([role='dialog']) {
+      animation: elvan-mobile-slide 400ms cubic-bezier(.2, .8, .2, 1) backwards;
+    }
+  }
+
+  #app-shell:is(.nav-initial, .nav-none, .nav-tab) > #app-main-content > .main-content-body > *,
+  #app-shell:is(.nav-initial, .nav-none, .nav-tab) > #app-main-content .page-view {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@keyframes elvan-mobile-slide {
+  from { opacity: .45; translate: var(--elvan-mobile-entry-x, 40px) 0; }
+  to { opacity: 1; translate: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app-shell > #app-main-content > .main-content-body > *,
+  #app-shell > #app-main-content > .main-content-body :is(.page-view, .animate-entry > *, .store-app-grid) {
+    animation: none !important;
+    opacity: 1 !important;
   }
 }
 
