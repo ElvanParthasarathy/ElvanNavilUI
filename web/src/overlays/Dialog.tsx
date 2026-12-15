@@ -84,6 +84,13 @@ export function Dialog({
       aria-labelledby={title ? titleId : undefined}
       aria-describedby={description ? descId : undefined}
       className={`elvan-dialog elvan-dialog-${size} ${className}`.trim()}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          onClose();
+        }
+      }}
       onClick={(event) => {
         if (event.target === dialogRef.current) onClose();
       }}
