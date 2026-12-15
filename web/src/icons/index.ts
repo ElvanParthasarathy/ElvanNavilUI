@@ -1,5 +1,6 @@
 export {
   NavilIcon,
+  ElvanIcon,
   MaterialSymbol,
   GithubLogo,
   InstagramLogo,

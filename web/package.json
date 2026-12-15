@@ -75,7 +75,7 @@
     "vite": "^6.2.0",
     "vitest": "^3.1.1"
   },
-  "description": "Independent first-party design system, tokens, React components, browser-native shell, and Astro primitives for Elvan web applications.",
+  "description": "Elvan UI — Independent first-party design system, tokens, React components, browser-native shell, and Astro primitives for Elvan web applications.",
   "license": "Apache-2.0",
   "author": {
     "name": "Elvan Parthasarathy",
@@ -92,7 +92,7 @@
     "url": "https://github.com/ElvanParthasarathy/ElvanNavilUI/issues"
   },
   "keywords": [
-    "elvan-navil",
+    "elvan-ui",
     "design-system",
     "ui",
     "web",

@@ -13,14 +13,22 @@ import {
   Tabs,
   Dialog,
   DropdownMenu,
+  ElvanShell,
+  PreferencePill,
+  CategoryCard,
+  TranslSwitch,
+  ExpandPill,
+  ReaderDisclosure,
+  SiteFooter,
   SidebarShell,
   NavigationGroup,
   NavigationItem,
   Pagination,
   NavilIcon,
+  ElvanIcon,
 } from '../src';
 
-describe('Elvan Navil UI — React Primitives & Accessibility', () => {
+describe('Elvan UI — React Primitives & Original Shell Fidelity', () => {
   it('ThemeProvider switches modes and updates document attributes', async () => {
     const user = userEvent.setup();
     function Demo() {
@@ -223,5 +231,95 @@ describe('Elvan Navil UI — React Primitives & Accessibility', () => {
     render(<Pagination page={2} totalPages={5} onPageChange={onPageChange} />);
     await user.click(screen.getByRole('button', { name: '4' }));
     expect(onPageChange).toHaveBeenCalledWith(4);
+  });
+
+  it('ElvanShell renders floating rail, DesktopTopBar, MobileTopBar, popups, and SiteFooter', async () => {
+    const user = userEvent.setup();
+    render(
+      <ElvanShell
+        pathname="/writings"
+        desktopTitle="எழுத்துகள்"
+        desktopSubtitle="Writings"
+        mobileTitle="எழுத்துகள்"
+        mobileSubtitle="Writings"
+        navItems={[
+          { key: 'home', href: '/', label: 'முகப்பு', tooltip: 'Home', icon: 'House' },
+          { key: 'writings', href: '/writings', label: 'எழுத்துகள்', tooltip: 'Writings', icon: 'Feather', prefixes: ['/writings'] },
+        ]}
+        languagePreferences={
+          <PreferencePill count={2}>
+            <button type="button" aria-pressed="true">தமிழ்</button>
+            <button type="button" aria-pressed="false">English</button>
+          </PreferencePill>
+        }
+        footer={
+          <SiteFooter
+            brand="Elvan"
+            alternateBrand="எல்வன்"
+            groups={[{ links: [{ href: '/about', label: 'About', alternateLabel: 'பற்றி' }] }]}
+            copyright="© 2026 Elvan"
+          />
+        }
+      >
+        <div>Shell Body</div>
+      </ElvanShell>,
+    );
+
+    const activeNav = document.querySelector('#app-sidebar a[data-nav-key="writings"]');
+    expect(activeNav).toHaveClass('active');
+    expect(activeNav).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Shell Body')).toBeInTheDocument();
+    expect(document.querySelector('.global-site-footer.navil-site-footer')).toBeInTheDocument();
+
+    const langTrigger = document.getElementById('language-trigger-btn') as HTMLButtonElement;
+    await user.click(langTrigger);
+    expect(document.getElementById('language-popup')).not.toHaveAttribute('hidden');
+  });
+
+  it('CategoryCard and ReaderPrimitives preserve original structure and inert disclosure state', async () => {
+    const user = userEvent.setup();
+    function ReaderDemo() {
+      const [checked, setChecked] = useState(false);
+      const [open, setOpen] = useState(false);
+      return (
+        <div>
+          <CategoryCard
+            href="/writings/poems"
+            icon="Pen"
+            title="செய்யுள்கள்"
+            subTitle="Poems"
+            count={11}
+            description="என் உணர்வுகளைப் பேசும் ஓசைநயமிக்க வரிகள்."
+            footerLabel="செய்யுள்களை வாசிக்க"
+          />
+          <TranslSwitch label="Aa" checked={checked} onChange={setChecked} isBeta />
+          <ExpandPill
+            expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            aria-controls="demo-disclosure"
+            primaryLabel="பொருள்"
+            secondaryLabel="Meaning"
+          />
+          <ReaderDisclosure id="demo-disclosure" open={open}>
+            <div className="reader-disclosure-copy">Detailed explanation</div>
+          </ReaderDisclosure>
+          <ElvanIcon name="Feather" fillOnPress />
+        </div>
+      );
+    }
+
+    render(<ReaderDemo />);
+    expect(document.querySelector('.category-card .cat-icon-box .symbol-pressed')).toBeInTheDocument();
+    expect(document.querySelector('.cat-count-badge')).toHaveTextContent('11');
+
+    const switchEl = screen.getByRole('switch');
+    expect(switchEl).not.toBeChecked();
+    await user.click(switchEl);
+    expect(switchEl).toBeChecked();
+
+    const disclosure = document.getElementById('demo-disclosure')!;
+    expect(disclosure.hasAttribute('inert')).toBe(true);
+    await user.click(screen.getByRole('button', { name: /பொருள்/ }));
+    expect(disclosure.hasAttribute('inert')).toBe(false);
   });
 });

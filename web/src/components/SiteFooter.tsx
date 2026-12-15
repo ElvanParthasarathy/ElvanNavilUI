@@ -2,71 +2,137 @@ import React from 'react';
 
 export interface FooterLinkItem {
   label: React.ReactNode;
+  alternateLabel?: React.ReactNode;
   href: string;
   external?: boolean;
+  uiKey?: string;
 }
 
 export interface FooterColumnGroup {
-  heading: React.ReactNode;
+  heading?: React.ReactNode;
+  alternateHeading?: React.ReactNode;
+  uiKey?: string;
   links: ReadonlyArray<FooterLinkItem>;
 }
 
 export interface SiteFooterProps {
   brand: React.ReactNode;
+  brandHref?: string;
+  alternateBrand?: React.ReactNode;
+  alternateLang?: string;
+  brandKey?: string;
   description?: React.ReactNode;
+  alternateDescription?: React.ReactNode;
+  descriptionKey?: string;
   groups: ReadonlyArray<FooterColumnGroup>;
   copyright: React.ReactNode;
+  navigationLabel?: string;
   renderLink?: (link: FooterLinkItem, className: string) => React.ReactNode;
   className?: string;
 }
 
 /**
- * Generic multi-column site footer accepting injected brand, groups, and link renderer.
+ * First-party Elvan UI footer matching the original `footer.css` and `SiteFooter.tsx` DOM structure,
+ * supporting bilingual brand/link subtitles and single-group 2x2 desktop alignment.
  */
 export function SiteFooter({
   brand,
+  brandHref = '/',
+  alternateBrand,
+  alternateLang = 'ta',
+  brandKey,
   description,
+  alternateDescription,
+  descriptionKey,
   groups,
   copyright,
+  navigationLabel = 'Footer navigation',
   renderLink,
   className = '',
 }: SiteFooterProps) {
   return (
-    <footer className={`elvan-footer ${className}`.trim()}>
-      <div className="elvan-footer-inner">
-        <div className="elvan-footer-top">
-          <div className="elvan-footer-brand-block">
-            <div className="elvan-footer-brand">{brand}</div>
-            {description && <div className="elvan-footer-desc">{description}</div>}
-          </div>
-          <nav className="elvan-footer-groups" aria-label="Footer navigation">
-            {groups.map((group, idx) => (
-              <div key={idx} className="elvan-footer-group">
-                <div className="elvan-footer-group-heading">{group.heading}</div>
-                <ul className="elvan-footer-links">
-                  {group.links.map((link) => (
+    <footer className={`global-site-footer navil-site-footer ${className}`.trim()}>
+      <div className="navil-footer-main">
+        <div className="navil-footer-brand">
+          {renderLink ? (
+            renderLink({ href: brandHref, label: (
+              <>
+                <span data-ui-ta={brandKey}>{brand}</span>
+                {alternateBrand && (
+                  <span className="navil-footer-secondary" data-ui-en={brandKey} lang={alternateLang}>
+                    {alternateBrand}
+                  </span>
+                )}
+              </>
+            ) }, '')
+          ) : (
+            <a href={brandHref}>
+              <span data-ui-ta={brandKey}>{brand}</span>
+              {alternateBrand && (
+                <span className="navil-footer-secondary" data-ui-en={brandKey} lang={alternateLang}>
+                  {alternateBrand}
+                </span>
+              )}
+            </a>
+          )}
+          {description && (
+            <p className="navil-footer-description">
+              <span data-ui-ta={descriptionKey}>{description}</span>
+              {alternateDescription && (
+                <span className="navil-footer-secondary" data-ui-en={descriptionKey} lang={alternateLang}>
+                  {alternateDescription}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+        <nav className="navil-footer-nav" aria-label={navigationLabel}>
+          {groups.map((group, idx) => (
+            <div key={group.uiKey || (typeof group.heading === 'string' ? group.heading : String(idx))} className="navil-footer-group">
+              {group.heading && (
+                <p className="navil-footer-heading">
+                  <span data-ui-ta={group.uiKey}>{group.heading}</span>
+                  {group.alternateHeading && (
+                    <span className="navil-footer-secondary" data-ui-en={group.uiKey} lang={alternateLang}>
+                      {group.alternateHeading}
+                    </span>
+                  )}
+                </p>
+              )}
+              <ul>
+                {group.links.map((link) => {
+                  const content = (
+                    <>
+                      <span data-ui-ta={link.uiKey}>{link.label}</span>
+                      {link.alternateLabel && (
+                        <span className="navil-footer-secondary" data-ui-en={link.uiKey} lang={alternateLang}>
+                          {link.alternateLabel}
+                        </span>
+                      )}
+                    </>
+                  );
+                  return (
                     <li key={link.href}>
                       {renderLink ? (
-                        renderLink(link, 'elvan-footer-link')
+                        renderLink({ ...link, label: content }, '')
                       ) : (
                         <a
                           href={link.href}
-                          className="elvan-footer-link"
                           target={link.external ? '_blank' : undefined}
                           rel={link.external ? 'noopener noreferrer' : undefined}
                         >
-                          {link.label}
+                          {content}
                         </a>
                       )}
                     </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-        <div className="elvan-footer-bottom">{copyright}</div>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </div>
+      <p className="navil-footer-copyright">{copyright}</p>
     </footer>
   );
 }

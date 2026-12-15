@@ -5,6 +5,7 @@ export { ThemeProvider, useTheme, type ThemeMode, type ResolvedTheme, type Theme
 export { VisuallyHidden, SkipLink, Heading, Text, type VisuallyHiddenProps, type SkipLinkProps, type HeadingProps, type TextProps } from './foundations/Typography';
 export {
   NavilIcon,
+  ElvanIcon,
   MaterialSymbol,
   GithubLogo,
   InstagramLogo,
@@ -34,6 +35,15 @@ export {
 
 // Navigation & Shell
 export {
+  ElvanShell,
+  useElvanShell,
+  type ElvanShellProps,
+  type ElvanShellNavItem,
+  type ElvanShellPopupLink,
+  type ElvanShellLinkRenderProps,
+  type ElvanShellContextValue,
+} from './navigation/ElvanShell';
+export {
   SidebarShell,
   NavigationGroup,
   NavigationItem,
@@ -56,6 +66,22 @@ export {
 // Actions
 export { Button, IconButton, ToggleButton, type ButtonProps, type ButtonVariant, type ButtonSize, type IconButtonProps, type ToggleButtonProps } from './components/Button';
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from './components/SegmentedControl';
+export { PreferencePill, type PreferencePillProps } from './components/PreferencePill';
+export { CategoryCard, type CategoryCardProps } from './components/CategoryCard';
+export {
+  TranslSwitch,
+  ExpandPill,
+  ReaderDisclosure,
+  type TranslSwitchProps,
+  type ExpandPillProps,
+  type ReaderDisclosureProps,
+} from './components/ReaderPrimitives';
+export {
+  MobileSearchDock,
+  ControlsBottomSheet,
+  type MobileSearchDockProps,
+  type ControlsBottomSheetProps,
+} from './components/SearchPill';
 
 // Inputs
 export {

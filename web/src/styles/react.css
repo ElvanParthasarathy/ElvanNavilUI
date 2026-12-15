@@ -1,7 +1,8 @@
 @import "../../styles/tokens.css";
+@import "./elvan-shell-components.css";
 
 /* ==========================================================================
-   Elvan Navil UI — First-Party React Component Stylesheet
+   Elvan UI — Supplementary Form, Dialog, and Utility Primitives
    ========================================================================== */
 
 *,
@@ -12,11 +13,10 @@
 
 body {
   margin: 0;
-  background-color: var(--elvan-bg-app);
-  color: var(--elvan-text-primary);
-  font-family: var(--elvan-font-sans);
-  font-size: var(--elvan-text-body);
-  line-height: var(--elvan-lh-base);
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: "ElvanSans", sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 

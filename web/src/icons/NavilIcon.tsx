@@ -105,3 +105,5 @@ export const NavilIcon = forwardRef<SVGSVGElement, IconProps & { name: IconName 
     return <MaterialSymbol ref={ref} name={name as MaterialIconName} {...props} />;
   },
 );
+
+export const ElvanIcon = NavilIcon;

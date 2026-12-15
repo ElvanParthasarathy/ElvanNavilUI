@@ -1,451 +1,393 @@
 import React, { useState } from 'react';
 import {
-  Accordion,
-  AlertDialog,
-  Avatar,
   Badge,
-  BottomSheet,
-  Breadcrumbs,
   Button,
-  Card,
-  Checkbox,
+  CategoryCard,
   Container,
+  ControlsBottomSheet,
   Dialog,
   Divider,
-  DropdownMenu,
-  EmptyState,
-  ErrorState,
+  ElvanIcon,
+  ElvanShell,
+  ExpandPill,
   FormField,
   Grid,
   Heading,
-  IconButton,
-  NavigationGroup,
-  NavigationItem,
-  NavilIcon,
-  PageHeader,
+  MobileSearchDock,
   Pagination,
+  PreferencePill,
+  ReaderDisclosure,
   SearchField,
   Section,
-  SegmentedControl,
-  Select,
-  SidebarShell,
   SiteFooter,
-  Skeleton,
-  Slider,
-  Spinner,
   Stack,
-  Switch,
-  Tabs,
   Text,
-  TextArea,
   TextField,
-  ToggleButton,
+  TranslSwitch,
   symbolNames,
   useTheme,
-  useToast,
+  type ElvanShellNavItem,
   type IconName,
 } from '../src';
 
-type SectionId = 'overview' | 'tokens' | 'actions' | 'inputs' | 'navigation' | 'overlays' | 'feedback' | 'icons';
+type TabKey = 'shell' | 'tokens' | 'category' | 'reader' | 'controls' | 'forms' | 'icons';
 
-const SECTIONS: ReadonlyArray<{ id: SectionId; label: string; ta: string; icon: IconName }> = [
-  { id: 'overview', label: 'Overview', ta: 'அறிமுகம்', icon: 'House' },
-  { id: 'tokens', label: 'Tokens & Type', ta: 'அடையாளங்கள்', icon: 'Swatches' },
-  { id: 'actions', label: 'Actions', ta: 'செயல்கள்', icon: 'Lightning' },
-  { id: 'inputs', label: 'Forms & Inputs', ta: 'உள்ளீடுகள்', icon: 'PencilSimple' },
-  { id: 'navigation', label: 'Navigation', ta: 'வழிசெலுத்தல்', icon: 'Compass' },
-  { id: 'overlays', label: 'Dialogs & Sheets', ta: 'மேலடுக்குகள்', icon: 'Cards' },
-  { id: 'feedback', label: 'Content & States', ta: 'நிலைமைகள்', icon: 'Sparkle' },
-  { id: 'icons', label: 'Icons', ta: 'சின்னங்கள்', icon: 'SquaresFour' },
+const NAV_ITEMS: ReadonlyArray<ElvanShellNavItem> = [
+  { key: 'shell', href: '#shell', label: 'முகப்பு', subLabel: 'Shell', tooltip: 'Shell & Tokens', icon: 'House' },
+  { key: 'category', href: '#category', label: 'எழுத்துகள்', subLabel: 'Cards', tooltip: 'Category Cards', icon: 'Feather' },
+  { key: 'reader', href: '#reader', label: 'வாசிப்பு', subLabel: 'Reader', tooltip: 'Reader Controls', icon: 'BookOpen' },
+  { key: 'controls', href: '#controls', label: 'கட்டுப்பாடு', subLabel: 'Controls', tooltip: 'Preference & Sheets', icon: 'SlidersHorizontal' },
+  { key: 'icons', href: '#icons', label: 'சின்னங்கள்', subLabel: 'Icons', tooltip: 'Icons & Forms', icon: 'SquaresFour' },
 ];
 
 export function ExplorerApp() {
   const { mode, resolvedTheme, setMode } = useTheme();
-  const { pushToast } = useToast();
-  const [activeSection, setActiveSection] = useState<SectionId>('overview');
-  const [langSample, setLangSample] = useState<'en' | 'ta'>('en');
-  const [pressed, setPressed] = useState(false);
-  const [search, setSearch] = useState('');
-  const [iconQuery, setIconQuery] = useState('');
-  const [checked, setChecked] = useState(true);
-  const [switched, setSwitched] = useState(false);
-  const [slider, setSlider] = useState(18);
-  const [selectVal, setSelectVal] = useState('poems');
-  const [tabVal, setTabVal] = useState('en');
-  const [page, setPage] = useState(1);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [alertOpen, setAlertOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabKey>('shell');
+  const [langOrder, setLangOrder] = useState<'ta' | 'en'>('ta');
+  const [langMode, setLangMode] = useState<'bilingual' | 'tanglish-en'>('bilingual');
+  const [translChecked, setTranslChecked] = useState(false);
+  const [uraiOpen, setUraiOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [iconQuery, setIconQuery] = useState('');
+  const [page, setPage] = useState(1);
 
   const iconEntries = (Object.keys(symbolNames) as Array<keyof typeof symbolNames>).filter((name) =>
     name.toLowerCase().includes(iconQuery.trim().toLowerCase()),
   );
 
+  const renderExplorerLink = ({
+    href,
+    className,
+    children,
+    onClick,
+    ...rest
+  }: {
+    href: string;
+    className?: string;
+    children: React.ReactNode;
+    onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  }) => (
+    <a
+      href={href}
+      className={className}
+      onClick={(e) => {
+        if (href.startsWith('#')) {
+          e.preventDefault();
+          const key = href.slice(1) as TabKey;
+          setActiveTab(key);
+        }
+        onClick?.(e);
+      }}
+      {...rest}
+    >
+      {children}
+    </a>
+  );
+
+  const languagePreferences = (
+    <div className="language-preferences">
+      <div className="preference-group" role="group" aria-label="Language">
+        <span className="preference-label">{langOrder === 'ta' ? 'மொழி' : 'Language'}</span>
+        <PreferencePill count={2}>
+          <button type="button" aria-pressed={langOrder === 'ta'} onClick={() => setLangOrder('ta')} lang="ta">
+            தமிழ்
+          </button>
+          <button type="button" aria-pressed={langOrder === 'en'} onClick={() => setLangOrder('en')} lang="en">
+            English
+          </button>
+        </PreferencePill>
+      </div>
+      <div className="preference-group" role="group" aria-label="Script">
+        <span className="preference-label">{langOrder === 'ta' ? 'எழுத்துமுறை' : 'Script Mode'}</span>
+        <PreferencePill count={2}>
+          <button type="button" aria-pressed={langMode === 'bilingual'} onClick={() => setLangMode('bilingual')} lang="ta">
+            தமிழ்
+          </button>
+          <button type="button" aria-pressed={langMode === 'tanglish-en'} onClick={() => setLangMode('tanglish-en')} lang="en">
+            Tanglish
+          </button>
+        </PreferencePill>
+      </div>
+    </div>
+  );
+
+  const appearancePreferences = (
+    <div className="appearance-preferences" role="group" aria-label="Appearance">
+      <span>{langOrder === 'ta' ? 'தோற்றம்' : 'Appearance'}</span>
+      <PreferencePill count={3}>
+        <button type="button" aria-pressed={mode === 'light'} onClick={() => setMode('light')} aria-label="Light">
+          <ElvanIcon name="Sun" size={18} />
+        </button>
+        <button type="button" aria-pressed={mode === 'auto'} onClick={() => setMode('auto')} aria-label="Auto">
+          <ElvanIcon name="CircleHalf" size={18} />
+        </button>
+        <button type="button" aria-pressed={mode === 'dark'} onClick={() => setMode('dark')} aria-label="Dark">
+          <ElvanIcon name="Moon" size={18} />
+        </button>
+      </PreferencePill>
+    </div>
+  );
+
   return (
-    <SidebarShell
-      brand={
-        <Stack direction="row" gap={2} align="center">
-          <NavilIcon name="Draw" size={20} />
-          <div>
-            <strong>Elvan Navil UI</strong>
-            <div style={{ fontSize: '0.75rem', color: 'var(--elvan-text-muted)' }}>v0.2.0 • Explorer</div>
-          </div>
-        </Stack>
-      }
-      topBarTitle={<span>{SECTIONS.find((s) => s.id === activeSection)?.label}</span>}
-      topBarActions={
-        <Stack direction="row" gap={2} align="center">
-          <SegmentedControl
-            size="sm"
-            aria-label="Preview language"
-            value={langSample}
-            onChange={setLangSample}
-            options={[
-              { value: 'en', label: 'EN' },
-              { value: 'ta', label: 'தமிழ்' },
-            ]}
-          />
-          <SegmentedControl
-            size="sm"
-            aria-label="Theme mode"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: 'light', label: 'Light', icon: <NavilIcon name="Sun" size={14} /> },
-              { value: 'auto', label: 'Auto', icon: <NavilIcon name="CircleHalf" size={14} /> },
-              { value: 'dark', label: 'Dark', icon: <NavilIcon name="Moon" size={14} /> },
-            ]}
-          />
-        </Stack>
-      }
-      navigation={({ collapsed, closeDrawer }) => (
-        <NavigationGroup label="Documentation" collapsedSidebar={collapsed}>
-          {SECTIONS.map((sec) => (
-            <NavigationItem
-              key={sec.id}
-              href={`#${sec.id}`}
-              label={langSample === 'ta' ? sec.ta : sec.label}
-              subLabel={langSample === 'ta' ? sec.label : sec.ta}
-              icon={<NavilIcon name={sec.icon} size={18} />}
-              active={activeSection === sec.id}
-              collapsed={collapsed}
-              renderLink={(props) => (
-                <button
-                  type="button"
-                  className={props.className}
-                  aria-current={props['aria-current']}
-                  title={props.title}
-                  style={{ width: '100%', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
-                  onClick={() => {
-                    setActiveSection(sec.id);
-                    closeDrawer();
-                  }}
-                >
-                  {props.children}
-                </button>
-              )}
-            />
-          ))}
-        </NavigationGroup>
-      )}
-      sidebarFooter={({ collapsed }) =>
-        !collapsed ? (
-          <Text size="xs" tone="muted">
-            Theme: {resolvedTheme} • WCAG 2.2 AA primitives
-          </Text>
-        ) : null
+    <ElvanShell
+      pathname={`/${activeTab}`}
+      rootPaths={['/shell', '/category', '/reader', '/controls', '/icons']}
+      desktopHref="#shell"
+      desktopTitle="Elvan UI"
+      desktopSubtitle={`Component Explorer · ${resolvedTheme}`}
+      desktopBadge="v0.2.0"
+      mobileTitle="Elvan UI"
+      mobileSubtitle="Component Explorer"
+      navItems={NAV_ITEMS.map((item) => ({
+        ...item,
+        prefixes: [`/${item.key}`],
+      }))}
+      renderLink={renderExplorerLink}
+      themeMode={mode}
+      languageTriggerLabel={langOrder === 'ta' ? 'மொழி' : 'Language'}
+      languagePreferences={languagePreferences}
+      appearancePreferences={appearancePreferences}
+      popupLinks={[
+        { href: '#tokens', label: 'Design Tokens', secondaryLabel: 'CSS Vars' },
+        { href: '#forms', label: 'Admin Controls', secondaryLabel: 'Inputs' },
+      ]}
+      desktopTopBarActions={
+        <div className="topbar-controls-area">
+          <button type="button" className="desktop-topbar-pill-btn" onClick={() => setActiveTab('tokens')}>
+            Tokens
+          </button>
+          <button type="button" className="desktop-topbar-pill-btn" onClick={() => setActiveTab('forms')}>
+            Forms
+          </button>
+        </div>
       }
       footer={
         <SiteFooter
-          brand="Elvan Navil UI"
-          description="First-party React, TypeScript & CSS design system for Elvan Parthasarathy web applications."
+          brand="Elvan UI"
+          brandHref="#shell"
+          alternateBrand="எல்வன் இடைமுக அமைப்பு"
+          description="First-party visual primitives recovered directly from the original Elvan design language."
           groups={[
             {
-              heading: 'Package',
               links: [
-                { label: '@elvan/navil-ui-web/react', href: '#overview' },
-                { label: '@elvan/navil-ui-web/tokens.css', href: '#tokens' },
+                { href: '#shell', label: 'Shell & Rail', alternateLabel: 'கட்டமைப்பு' },
+                { href: '#category', label: 'Category Cards', alternateLabel: 'வகை அட்டைகள்' },
+                { href: '#reader', label: 'Reader Controls', alternateLabel: 'வாசிப்புக் கருவிகள்' },
+                { href: '#controls', label: 'Preferences', alternateLabel: 'விருப்பங்கள்' },
               ],
             },
           ]}
-          copyright="Copyright © 2026 Elvan Parthasarathy • Apache-2.0"
+          copyright="© 2026 Elvan Parthasarathy — Apache-2.0 / First-Party Design System"
         />
       }
     >
-      <Container>
-        <PageHeader
-          eyebrow="First-Party Design System"
-          title={langSample === 'ta' ? 'எல்வன் நவில் இடைமுக அமைப்பு' : 'Elvan Navil UI Explorer'}
-          subtitle="Independent React components, semantic CSS tokens, Tamil & English typography, and native accessible browser behavior."
-          breadcrumbs={<Breadcrumbs items={[{ label: 'Elvan Navil UI', href: '#overview' }, { label: SECTIONS.find((s) => s.id === activeSection)?.label }]} />}
-        />
-
-        {activeSection === 'overview' && (
+      <div className="writings-page page-view fadeIn">
+        <Container>
           <Section spacing="sm">
-            <Grid columns={3}>
-              <Card>
-                <Stack gap={2}>
-                  <Badge tone="info">Import</Badge>
-                  <Heading level={3}>Package Entry</Heading>
-                  <Text size="sm" tone="muted">
-                    <code>import &#123; Button, SidebarShell &#125; from '@elvan/navil-ui-web/react';</code>
+            <Stack gap={4}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <div>
+                  <Heading level={1}>Elvan UI — Recovered Design System</Heading>
+                  <Text tone="muted" size="sm">
+                    Original floating vertical glass rail, mobile bottom capsule dock, 285ms spring PreferencePill,
+                    category cards with fillOnPress icons, and literary reader controls.
                   </Text>
-                </Stack>
-              </Card>
-              <Card>
-                <Stack gap={2}>
-                  <Badge tone="success">Accessibility</Badge>
-                  <Heading level={3}>Native Semantics</Heading>
-                  <Text size="sm" tone="muted">
-                    Built on native <code>&lt;button&gt;</code>, <code>&lt;dialog&gt;</code>, roving focus, and visible focus rings.
-                  </Text>
-                </Stack>
-              </Card>
-              <Card>
-                <Stack gap={2}>
-                  <Badge tone="accent">Bilingual</Badge>
-                  <Heading level={3}>Tamil + English Ready</Heading>
-                  <Text size="sm" tone="muted" lang="ta">
-                    தமிழ் எழுத்துகளுக்கான சீரான வரி உயரம் (1.65) மற்றும் Elvan Sans எழுத்துரு ஆதரவு.
-                  </Text>
-                </Stack>
-              </Card>
-            </Grid>
-          </Section>
-        )}
-
-        {activeSection === 'tokens' && (
-          <Section spacing="sm">
-            <Stack gap={5}>
-              <Card>
-                <Stack gap={3}>
-                  <Heading level={2}>Color & Semantic Tokens</Heading>
-                  <Grid columns={4}>
-                    {[
-                      ['App Canvas', 'var(--elvan-bg-app)'],
-                      ['Surface', 'var(--elvan-bg-surface)'],
-                      ['Subtle', 'var(--elvan-bg-subtle)'],
-                      ['Accent', 'var(--elvan-accent)'],
-                      ['Link', 'var(--elvan-link)'],
-                      ['Success', 'var(--elvan-success)'],
-                      ['Warning', 'var(--elvan-warning)'],
-                      ['Error', 'var(--elvan-error)'],
-                    ].map(([name, token]) => (
-                      <div key={name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span
-                          style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 8,
-                            background: token,
-                            border: '1px solid var(--elvan-border)',
-                            flexShrink: 0,
-                          }}
-                        />
-                        <div>
-                          <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{name}</div>
-                          <div style={{ fontSize: '0.72rem', color: 'var(--elvan-text-muted)' }}>{token}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </Grid>
-                </Stack>
-              </Card>
-
-              <Card>
-                <Stack gap={3}>
-                  <Heading level={2}>Typography Scale (English &amp; Tamil)</Heading>
-                  <Heading level={1} variant="display">Display — எல்வன் பார்த்தசாரதி</Heading>
-                  <Heading level={1}>Heading 1 — தமிழ் இலக்கியமும் மென்பொருளும்</Heading>
-                  <Heading level={2}>Heading 2 — Bilingual Design System</Heading>
-                  <Heading level={3}>Heading 3 — Section Subheading</Heading>
-                  <Text lang="ta">
-                    தமிழ் உரைநடை: சங்க இலக்கியத்தின் அகமும் புறமும் வாழ்வியல் கோட்பாடுகளைப் போல, மென்பொருள் வடிவமைப்பிலும் தெளிவும் எளிமையும் முதன்மையானவை.
-                  </Text>
-                </Stack>
-              </Card>
+                </div>
+                <Badge tone="accent">{resolvedTheme.toUpperCase()}</Badge>
+              </div>
+              <Divider />
             </Stack>
           </Section>
-        )}
 
-        {activeSection === 'actions' && (
-          <Section spacing="sm">
-            <Card>
+          {(activeTab === 'shell' || activeTab === 'tokens') && (
+            <Section spacing="sm">
               <Stack gap={4}>
-                <Heading level={2}>Buttons & Segmented Controls</Heading>
-                <Stack direction="row" gap={3} wrap align="center">
-                  <Button variant="primary" leadingIcon={<NavilIcon name="Plus" size={16} />}>Primary</Button>
-                  <Button variant="secondary">Secondary</Button>
-                  <Button variant="ghost">Ghost</Button>
-                  <Button variant="danger">Danger</Button>
-                  <Button variant="primary" loading>Loading</Button>
-                  <Button variant="secondary" disabled>Disabled</Button>
-                  <ToggleButton pressed={pressed} onPressedChange={setPressed}>
-                    {pressed ? 'Saved' : 'Save'}
-                  </ToggleButton>
-                  <IconButton aria-label="Settings" variant="secondary">
-                    <NavilIcon name="Gear" size={18} />
-                  </IconButton>
-                </Stack>
-                <Divider />
-                <SegmentedControl
-                  aria-label="Tamil & English Segmented Control"
-                  value={langSample}
-                  onChange={setLangSample}
-                  options={[
-                    { value: 'en', label: 'English' },
-                    { value: 'ta', label: 'தமிழ்' },
-                  ]}
-                />
+                <Heading level={2}>Core Visual Tokens (--bg-app, --bg-panel, --floating-*)</Heading>
+                <div className="category-grid">
+                  <div className="category-card static-card" style={{ minHeight: 'auto' }}>
+                    <div className="cat-content">
+                      <div className="cat-title">Light / Dark Surfaces</div>
+                      <p className="cat-desc">
+                        Light: <code>#F5F5F7</code> canvas, <code>#FFFFFF</code> panel, <code>#1D1D1F</code> ink.<br />
+                        Dark: <code>#000000</code> canvas, <code>#121212</code> panel, <code>#FFFFFF</code> ink.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="category-card static-card" style={{ minHeight: 'auto' }}>
+                    <div className="cat-content">
+                      <div className="cat-title">Typography & Tamil Line Height</div>
+                      <p className="cat-desc" lang="ta">
+                        ElvanSans (`1rem = 16px`), `--tamil-line-height: 1.65` for compact subtitles, pill labels, and multi-script prose.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="category-card static-card" style={{ minHeight: 'auto' }}>
+                    <div className="cat-content">
+                      <div className="cat-title">Motion & Glass Physics</div>
+                      <p className="cat-desc">
+                        PreferencePill: <code>285ms cubic-bezier(.22, 1.15, .36, 1)</code>.<br />
+                        Floating blur: <code>blur(26px) saturate(150%)</code>.
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </Stack>
-            </Card>
-          </Section>
-        )}
+            </Section>
+          )}
 
-        {activeSection === 'inputs' && (
-          <Section spacing="sm">
-            <Card>
+          {(activeTab === 'category' || activeTab === 'shell') && (
+            <Section spacing="sm">
               <Stack gap={4}>
-                <Heading level={2}>Accessible Form Controls</Heading>
-                <SearchField value={search} onChange={setSearch} placeholder="Search poems, projects, or tools..." aria-label="Search demo" />
+                <Heading level={2}>CategoryCard (`category-grid` & `fillOnPress`)</Heading>
+                <div className="category-grid">
+                  <CategoryCard
+                    href="#category"
+                    icon="Pen"
+                    title="செய்யுள்கள்"
+                    subTitle="Poems"
+                    count={12}
+                    primaryLang="ta"
+                    secondaryLang="en"
+                    description="என் உணர்வுகளைப் பேசும் ஓசைநயமிக்க வரிகள்."
+                    subDescription="My lyrical verses and emotional expressions."
+                    footerLabel="செய்யுள்களை வாசிக்க"
+                    renderLink={renderExplorerLink}
+                  />
+                  <CategoryCard
+                    href="#category"
+                    icon="ChatCircleText"
+                    title="பொன்மொழிகள்"
+                    subTitle="Quotes"
+                    count={8}
+                    primaryLang="ta"
+                    secondaryLang="en"
+                    description="என் பட்டறிவில் உதித்த சிந்தனைத் துளிகள்."
+                    subDescription="My short quotes and personal insights."
+                    footerLabel="பொன்மொழிகளைப் பார்க்க"
+                    renderLink={renderExplorerLink}
+                  />
+                  <CategoryCard
+                    href="#category"
+                    icon="Wrench"
+                    title="கருவிகள்"
+                    subTitle="Tools"
+                    badge="Beta"
+                    primaryLang="ta"
+                    secondaryLang="en"
+                    description="மொழிமாற்றி, அரிச்சுவடி, கின்னரப்பெட்டி."
+                    subDescription="Transliterator, classical script trainer, piano."
+                    footerLabel="திறக்க"
+                    renderLink={renderExplorerLink}
+                  />
+                </div>
+              </Stack>
+            </Section>
+          )}
+
+          {(activeTab === 'reader' || activeTab === 'shell') && (
+            <Section spacing="sm">
+              <Stack gap={4}>
+                <Heading level={2}>Reader Primitives (TranslSwitch, ExpandPill & Disclosure)</Heading>
+                <div className="category-card static-card" style={{ minHeight: 'auto' }}>
+                  <div className="variant-header-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                    <div className="variant-badge" style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: 2, color: 'var(--text-muted)' }}>
+                      தமிழ் (மூலம்)
+                    </div>
+                    <TranslSwitch label="Aa" checked={translChecked} onChange={setTranslChecked} isBeta />
+                  </div>
+                  <p style={{ margin: '12px 0', fontSize: '1.1rem', lineHeight: 1.9 }}>
+                    {translChecked
+                      ? 'Chendhamizh Naadenum Poadhinilae — Inbath Thenvandhu Paayudhu Kaadhinilae!'
+                      : 'செந்தமிழ் நாடெனும் போதினிலே — இன்பத் தேன்வந்து பாயுது காதினிலே!'}
+                  </p>
+                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
+                    <ExpandPill
+                      expanded={uraiOpen}
+                      aria-controls="explorer-urai"
+                      primaryLabel="பொருள்"
+                      secondaryLabel="Meaning"
+                      primaryLang="ta"
+                      secondaryLang="en"
+                      onClick={() => {
+                        setNotesOpen(false);
+                        setUraiOpen((v) => !v);
+                      }}
+                    />
+                    <ExpandPill
+                      expanded={notesOpen}
+                      aria-controls="explorer-notes"
+                      primaryLabel="குறிப்புகள்"
+                      secondaryLabel="Notes"
+                      primaryLang="ta"
+                      secondaryLang="en"
+                      onClick={() => {
+                        setUraiOpen(false);
+                        setNotesOpen((v) => !v);
+                      }}
+                    />
+                  </div>
+                  <ReaderDisclosure id="explorer-urai" open={uraiOpen}>
+                    <div className="reader-disclosure-copy">
+                      CSS Grid <code>grid-template-rows: 0fr → 1fr</code> (350ms <code>cubic-bezier(0.25, 1, 0.5, 1)</code>)
+                      accordion synchronized with native <code>inert</code>.
+                    </div>
+                  </ReaderDisclosure>
+                  <ReaderDisclosure id="explorer-notes" open={notesOpen}>
+                    <div className="reader-disclosure-copy">
+                      Supports bilingual stacked pill text and password lock disclosure seamlessly.
+                    </div>
+                  </ReaderDisclosure>
+                </div>
+              </Stack>
+            </Section>
+          )}
+
+          {(activeTab === 'controls' || activeTab === 'shell') && (
+            <Section spacing="sm">
+              <Stack gap={4}>
+                <Heading level={2}>PreferencePill, MobileSearchDock & BottomSheet</Heading>
                 <Grid columns={2}>
-                  <FormField label="Project Name" hint="Public showcase title" required>
-                    {(props) => <TextField {...props} placeholder="Jekel BMS" />}
-                  </FormField>
-                  <FormField label="Category" error={selectVal === 'none' ? 'Please select a category' : undefined}>
-                    {(props) => (
-                      <Select
-                        {...props}
-                        value={selectVal}
-                        onChange={(e) => setSelectVal(e.target.value)}
-                        options={[
-                          { value: 'poems', label: 'கவிதைகள் • Poems' },
-                          { value: 'articles', label: 'கட்டுரைகள் • Articles' },
-                          { value: 'none', label: 'Invalid example' },
-                        ]}
-                      />
-                    )}
-                  </FormField>
+                  <div className="category-card static-card" style={{ minHeight: 'auto' }}>
+                    {languagePreferences}
+                  </div>
+                  <div className="category-card static-card" style={{ minHeight: 'auto' }}>
+                    <Stack gap={3}>
+                      {appearancePreferences}
+                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                        <Button size="sm" variant="secondary" onClick={() => setSheetOpen(true)}>
+                          Open Controls BottomSheet
+                        </Button>
+                        <Button size="sm" variant="secondary" onClick={() => setSearchOpen(true)}>
+                          Open Search Dock
+                        </Button>
+                        <Button size="sm" variant="secondary" onClick={() => setDialogOpen(true)}>
+                          Open Modal Dialog
+                        </Button>
+                      </div>
+                    </Stack>
+                  </div>
                 </Grid>
-                <FormField label="Notes">
-                  {(props) => <TextArea {...props} placeholder="Write Tamil or English prose..." />}
-                </FormField>
-                <Stack direction="row" gap={5} wrap align="center">
-                  <Checkbox label="Enable Tamil transliteration" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-                  <Switch checked={switched} onCheckedChange={setSwitched} label="Distraction-free reader" />
-                </Stack>
-                <Slider label="Reading Font Size" min={14} max={24} value={slider} onChange={(e) => setSlider(Number(e.target.value))} valueDisplay={`${slider}px`} />
               </Stack>
-            </Card>
-          </Section>
-        )}
+            </Section>
+          )}
 
-        {activeSection === 'navigation' && (
-          <Section spacing="sm">
-            <Stack gap={4}>
-              <Card>
-                <Stack gap={3}>
-                  <Heading level={2}>Tabs & Pagination</Heading>
-                  <Tabs
-                    ariaLabel="Bilingual tabs"
-                    value={tabVal}
-                    onChange={setTabVal}
-                    items={[
-                      { id: 'en', label: 'English', content: <Text>Keyboard arrow keys switch tabs smoothly.</Text> },
-                      { id: 'ta', label: 'தமிழ்', content: <Text lang="ta">தமிழ் மற்றும் ஆங்கிலம் ஆகிய இரு மொழிகளிலும் இயங்கும் தாவல்கள்.</Text> },
-                    ]}
-                  />
-                  <Pagination page={page} totalPages={8} onPageChange={setPage} />
-                </Stack>
-              </Card>
-            </Stack>
-          </Section>
-        )}
-
-        {activeSection === 'overlays' && (
-          <Section spacing="sm">
-            <Card>
-              <Stack gap={3}>
-                <Heading level={2}>Native Dialog, AlertDialog, BottomSheet & DropdownMenu</Heading>
-                <Stack direction="row" gap={3} wrap>
-                  <Button variant="primary" onClick={() => setDialogOpen(true)}>Open Dialog</Button>
-                  <Button variant="danger" onClick={() => setAlertOpen(true)}>Open AlertDialog</Button>
-                  <Button variant="secondary" onClick={() => setSheetOpen(true)}>Open BottomSheet</Button>
-                  <DropdownMenu
-                    ariaLabel="Sample actions"
-                    trigger={(props) => <Button {...props} trailingIcon={<NavilIcon name="CaretDown" size={14} />}>Dropdown Menu</Button>}
-                    items={[
-                      { id: 'copy', label: 'Copy Link', icon: <NavilIcon name="Copy" size={16} />, onSelect: () => pushToast({ title: 'Link copied', tone: 'success' }) },
-                      { id: 'print', label: 'Print Résumé', icon: <NavilIcon name="Printer" size={16} />, onSelect: () => pushToast({ title: 'Preparing print view', tone: 'info' }) },
-                    ]}
-                  />
-                </Stack>
-              </Stack>
-            </Card>
-
-            <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Keyboard & Focus Dialog" description="Press Escape or click outside to dismiss.">
-              <Text>Focus returns automatically to the trigger button upon close.</Text>
-            </Dialog>
-            <AlertDialog
-              open={alertOpen}
-              onClose={() => setAlertOpen(false)}
-              onConfirm={() => {
-                setAlertOpen(false);
-                pushToast({ title: 'Confirmed', tone: 'success' });
-              }}
-              title="Discard draft?"
-              description="This demonstration alert dialog uses native modal semantics."
-              confirmLabel="Discard"
-            />
-            <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Reading Controls">
-              <Text>Drag the handle downward or press Escape to dismiss.</Text>
-            </BottomSheet>
-          </Section>
-        )}
-
-        {activeSection === 'feedback' && (
-          <Section spacing="sm">
-            <Stack gap={4}>
-              <Card>
-                <Stack gap={3}>
-                  <Heading level={2}>Avatars, Badges, Accordion, Skeletons & States</Heading>
-                  <Stack direction="row" gap={3} align="center" wrap>
-                    <Avatar alt="Elvan Parthasarathy" size="lg" />
-                    <Badge tone="neutral">Neutral</Badge>
-                    <Badge tone="info">Active</Badge>
-                    <Badge tone="success">Verified</Badge>
-                    <Badge tone="warning">Pending Hardware</Badge>
-                    <Badge tone="error">Error</Badge>
-                    <Spinner size="md" />
-                    <Button size="sm" onClick={() => pushToast({ title: 'Saved cleanly', description: 'Toast notification demo', tone: 'success' })}>
-                      Trigger Toast
-                    </Button>
-                  </Stack>
-                  <Skeleton variant="line" />
-                  <Skeleton variant="card" height="80px" />
-                  <Accordion
-                    items={[
-                      { id: '1', title: 'What is Elvan Navil UI?', content: 'An independent first-party design system for Elvan Parthasarathy apps.', defaultOpen: true },
-                      { id: '2', title: 'Tamil Support (தமிழ் ஆதரவு)', content: 'Includes tuned line-height, Elvan Sans metrics, and tested Tamil labels.' },
-                    ]}
-                  />
-                </Stack>
-              </Card>
-              <Grid columns={2}>
-                <EmptyState icon={<NavilIcon name="BookOpen" size={28} />} title="No entries yet" description="Create a new literary piece or adjust filters." />
-                <ErrorState title="Could not load feed" description="Verify connection and try again." action={<Button size="sm">Retry</Button>} />
-              </Grid>
-            </Stack>
-          </Section>
-        )}
-
-        {activeSection === 'icons' && (
-          <Section spacing="sm">
-            <Card>
+          {(activeTab === 'forms' || activeTab === 'icons') && (
+            <Section spacing="sm">
               <Stack gap={4}>
-                <SearchField value={iconQuery} onChange={setIconQuery} placeholder="Filter 112 Material Symbols glyphs..." aria-label="Filter icons" />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 12 }}>
-                  {iconEntries.map((name) => (
+                <Heading level={2}>Forms, Pagination & Icon Registry ({iconEntries.length})</Heading>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <FormField label="Text input" htmlFor="exp-field">
+                    {(controlProps) => <TextField {...controlProps} placeholder="Type title..." />}
+                  </FormField>
+                  <SearchField value={iconQuery} onChange={setIconQuery} placeholder="Filter icons..." aria-label="Filter icons" />
+                </div>
+                <Pagination page={page} totalPages={5} onPageChange={setPage} />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 10 }}>
+                  {iconEntries.slice(0, 24).map((name) => (
                     <div
                       key={name}
                       style={{
@@ -454,20 +396,40 @@ export function ExplorerApp() {
                         alignItems: 'center',
                         gap: 6,
                         padding: 12,
-                        borderRadius: 12,
-                        border: '1px solid var(--elvan-divider)',
+                        borderRadius: 16,
+                        background: 'var(--bg-panel)',
                       }}
                     >
-                      <NavilIcon name={name} size={24} />
-                      <span style={{ fontSize: '0.72rem', color: 'var(--elvan-text-muted)', textAlign: 'center', wordBreak: 'break-word' }}>{name}</span>
+                      <ElvanIcon name={name as IconName} size={22} fillOnPress />
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{name}</span>
                     </div>
                   ))}
                 </div>
               </Stack>
-            </Card>
-          </Section>
-        )}
-      </Container>
-    </SidebarShell>
+            </Section>
+          )}
+        </Container>
+      </div>
+
+      <ControlsBottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="வகைகள் · Topics">
+        <p style={{ margin: 0, color: 'var(--text-muted)' }}>
+          Drag the top grabber downward or press Escape to dismiss with WAAPI physics.
+        </p>
+      </ControlsBottomSheet>
+
+      <MobileSearchDock
+        open={searchOpen}
+        value={searchValue}
+        onChange={setSearchValue}
+        onClose={() => setSearchOpen(false)}
+        placeholder="Search..."
+      />
+
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Elvan UI Dialog" description="Native <dialog> modal with Escape key dismissal.">
+        <Text size="sm" tone="secondary">
+          Focus trapping and Escape handling work across search fields and interactive inputs.
+        </Text>
+      </Dialog>
+    </ElvanShell>
   );
 }
