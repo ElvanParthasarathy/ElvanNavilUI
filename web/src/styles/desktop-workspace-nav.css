@@ -424,3 +424,52 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* The fixed workspace rail owns desktop geometry on every route.
+   Keep legacy floating-rail rules and lazy page styles from moving content
+   or its back button underneath the sidebar. */
+@media (min-width: 769px) {
+  #app-shell:has(> #app-desktop-sidebar.workspace-nav) {
+    --rail: 236px;
+    --desktop-rail-inset: 0px;
+    --desktop-rail-width: var(--rail);
+    --desktop-nav-offset: var(--rail);
+    min-inline-size: 0;
+  }
+
+  #app-shell:has(> #app-desktop-sidebar.workspace-nav):not([data-reading-focus='true']) > #app-main-content {
+    box-sizing: border-box;
+    flex: 0 0 calc(100% - var(--rail));
+    min-width: 0;
+    max-width: calc(100% - var(--rail));
+    width: calc(100% - var(--rail)) !important;
+    margin-left: var(--rail) !important;
+    margin-right: 0 !important;
+  }
+
+  #app-shell:has(> #app-desktop-sidebar.workspace-nav):not([data-reading-focus='true']) > .desktop-topbar {
+    left: var(--rail) !important;
+    right: 0;
+    width: auto !important;
+    margin: 0;
+  }
+
+  #app-shell:has(> #app-desktop-sidebar.workspace-nav) > .desktop-topbar .desktop-topbar-circle-back-btn {
+    position: static !important;
+    inset: auto !important;
+    flex-shrink: 0;
+    margin-inline: 0 4px;
+  }
+
+  #app-shell:has(> #app-desktop-sidebar.workspace-nav) > #app-main-content > .main-content-body {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1219px) {
+  #app-shell:has(> #app-desktop-sidebar.workspace-nav) {
+    --rail: 92px;
+  }
+}
